@@ -1,0 +1,276 @@
+diff --git a/crates/merry-provider-openai/src/provider/request.rs b/crates/merry-provider-openai/src/provider/request.rs
+index 9ac4a6c8..3574261a 100644
+--- a/crates/merry-provider-openai/src/provider/request.rs
++++ b/crates/merry-provider-openai/src/provider/request.rs
+@@ -10,6 +10,7 @@ const SSE_ACCEPT_HEADER_VALUE: &str = "text/event-stream";
+ const USER_AGENT_HEADER: &str = "User-Agent";
+ const OPENAI_ORGANIZATION_HEADER: &str = "OpenAI-Organization";
+ const OPENAI_PROJECT_HEADER: &str = "OpenAI-Project";
++const OPENCODE_SESSION_HEADER: &str = "x-opencode-session";
+ 
+ #[derive(Debug, Clone, PartialEq)]
+ pub(super) struct OpenAiHttpRequest {
+@@ -34,7 +35,10 @@ pub(super) struct OpenAiHttpHeader {
+     pub(super) value: String,
+ }
+ 
+-fn request_headers(config: &OpenAiProviderConfig) -> Vec<OpenAiHttpHeader> {
++fn request_headers(
++    config: &OpenAiProviderConfig,
++    context: &ModelStreamContext,
++) -> Vec<OpenAiHttpHeader> {
+     let mut headers = vec![
+         OpenAiHttpHeader {
+             name: AUTHORIZATION_HEADER,
+@@ -61,10 +65,40 @@ fn request_headers(config: &OpenAiProviderConfig) -> Vec<OpenAiHttpHeader> {
+             value: project.to_owned(),
+         });
+     }
++    if let Some(session_id) = opencode_session_id(config.base_url(), context) {
++        headers.push(OpenAiHttpHeader {
++            name: OPENCODE_SESSION_HEADER,
++            value: session_id.to_owned(),
++        });
++    }
+ 
+     headers
+ }
+ 
++/// Returns the runtime session ID to send as OpenCode's routing header.
++///
++/// OpenCode inference rejects requests without `x-opencode-session`; other
++/// OpenAI-compatible hosts must keep their existing request shape.
++fn opencode_session_id<'a>(base_url: &str, context: &'a ModelStreamContext) -> Option<&'a str> {
++    if !is_opencode_base_url(base_url) {
++        return None;
++    }
++    context
++        .prompt_cache_key()
++        .map(merry_core::SessionId::as_str)
++}
++
++/// Returns whether `base_url` targets an OpenCode hosted gateway.
++///
++/// OpenCode has served inference from both `/zen` and `/inference` paths, so
++/// the host identifies the gateway rather than a path that may change.
++fn is_opencode_base_url(base_url: &str) -> bool {
++    reqwest::Url::parse(base_url).is_ok_and(|url| {
++        url.host_str()
++            .is_some_and(|host| host.eq_ignore_ascii_case("opencode.ai"))
++    })
++}
++
+ pub(super) fn build_openai_http_request(
+     config: &OpenAiProviderConfig,
+     request: &ModelRequest,
+@@ -92,7 +126,7 @@ pub(super) fn build_openai_http_request(
+     };
+     Ok(OpenAiHttpRequest {
+         endpoint,
+-        headers: request_headers(config),
++        headers: request_headers(config, context),
+         body,
+     })
+ }
+diff --git a/crates/merry-runtime/src/permission/review.rs b/crates/merry-runtime/src/permission/review.rs
+index 3d6ea2e6..f3663231 100644
+--- a/crates/merry-runtime/src/permission/review.rs
++++ b/crates/merry-runtime/src/permission/review.rs
+@@ -31,6 +31,7 @@ use crate::model_completion::{
+     ModelCompletionError, complete_single_text, is_cancelled_model_error,
+ };
+ use crate::model_config::ModelProviderConfig;
++use merry_core::SessionId;
+ use merry_llm::{
+     FinishReason, GenerationConfig, ModelContent, ModelError, ModelMessage, ModelMessageRole,
+     ModelName, ModelProvider, ModelRequest, ModelStreamContext, ReasoningEffort,
+@@ -67,6 +68,7 @@ pub(crate) struct ModelBackedPermissionAdmissionSource {
+     review_guidance: Vec<ReviewGuidanceEntry>,
+     workspace_review_notes: Vec<String>,
+     environment: Option<PermissionReviewEnvironmentMetadata>,
++    prompt_cache_key: Option<SessionId>,
+ }
+ 
+ impl ModelBackedPermissionAdmissionSource {
+@@ -81,6 +83,7 @@ impl ModelBackedPermissionAdmissionSource {
+             Vec::new(),
+             Vec::new(),
+             None,
++            None,
+         )
+     }
+ 
+@@ -91,6 +94,7 @@ impl ModelBackedPermissionAdmissionSource {
+         review_guidance: Vec<ReviewGuidanceEntry>,
+         workspace_review_notes: Vec<String>,
+         environment: Option<PermissionReviewEnvironmentMetadata>,
++        prompt_cache_key: Option<SessionId>,
+     ) -> Result<Self, PermissionAdmissionError> {
+         let reasoning_effort = match config.reasoning_effort() {
+             Some(effort) => effort.clone(),
+@@ -110,6 +114,7 @@ impl ModelBackedPermissionAdmissionSource {
+             review_guidance,
+             workspace_review_notes,
+             environment,
++            prompt_cache_key,
+         })
+     }
+ }
+@@ -135,7 +140,10 @@ impl PermissionAdmissionSource for ModelBackedPermissionAdmissionSource {
+                 &self.review_rules,
+                 &harness,
+             )?;
+-            let stream_context = ModelStreamContext::new(token.clone());
++            let mut stream_context = ModelStreamContext::new(token.clone());
++            if let Some(prompt_cache_key) = self.prompt_cache_key.clone() {
++                stream_context = stream_context.with_prompt_cache_key(prompt_cache_key);
++            }
+             let text = complete_single_text(
+                 self.provider.as_ref(),
+                 model_request,
+diff --git a/crates/merry-runtime/src/runtime/memory_maintenance.rs b/crates/merry-runtime/src/runtime/memory_maintenance.rs
+index 4f38b330..966b6b1a 100644
+--- a/crates/merry-runtime/src/runtime/memory_maintenance.rs
++++ b/crates/merry-runtime/src/runtime/memory_maintenance.rs
+@@ -9,6 +9,7 @@ use std::{
+     time::{Duration, SystemTime},
+ };
+ 
++use merry_core::SessionId;
+ use merry_llm::{
+     GenerationConfig, ModelContent, ModelInputItem, ModelMessage, ModelMessageRole, ModelRequest,
+     ModelResponseFormat, ModelStreamContext, ModelStructuredOutputFormat,
+@@ -116,6 +117,7 @@ async fn maintain(
+         )
+     };
+     let session_id = inner.session_id.as_str().to_owned();
++    let prompt_cache_key = inner.models.prompt_cache_key.clone();
+     let turns = pruned_external_turns.saturating_add(count_external_turns(&transcript));
+     let cursor = match blocking(Arc::clone(memory), {
+         let session_id = session_id.clone();
+@@ -176,11 +178,12 @@ async fn maintain(
+                 through_turn: turns,
+             },
+             cancel,
++            &prompt_cache_key,
+         )
+         .await;
+     }
+     if !cancel.is_cancelled() && (needs_dream || capture_added_notes(memory).await) {
+-        consolidate(memory, &config, &owner, cancel).await;
++        consolidate(memory, &config, &owner, cancel, &prompt_cache_key).await;
+     }
+     lease.release().await;
+ }
+@@ -209,6 +212,7 @@ async fn capture_range(
+     session_id: &str,
+     slice: CaptureSlice<'_>,
+     cancel: &CancellationToken,
++    prompt_cache_key: &SessionId,
+ ) {
+     let CaptureSlice {
+         transcript,
+@@ -261,6 +265,7 @@ async fn capture_range(
+             &user,
+             CAPTURE_TIMEOUT,
+             cancel,
++            prompt_cache_key,
+         )
+         .await
+         {
+@@ -328,6 +333,7 @@ async fn consolidate(
+     config: &ModelProviderConfig,
+     owner: &str,
+     cancel: &CancellationToken,
++    prompt_cache_key: &SessionId,
+ ) {
+     for _pass in 0..DREAM_PASSES {
+         if cancel.is_cancelled() || !refresh_lease(memory, owner).await {
+@@ -371,6 +377,7 @@ async fn consolidate(
+             &input,
+             DREAM_TIMEOUT,
+             cancel,
++            prompt_cache_key,
+         )
+         .await
+         {
+@@ -440,6 +447,7 @@ async fn complete_memory(
+     user: &str,
+     timeout: Duration,
+     cancel: &CancellationToken,
++    prompt_cache_key: &SessionId,
+ ) -> Result<String, String> {
+     let schema =
+         Schema::try_from(schema).map_err(|error| format!("memory schema was invalid: {error}"))?;
+@@ -473,7 +481,7 @@ async fn complete_memory(
+     let completion = complete_single_text(
+         provider.as_ref(),
+         request,
+-        ModelStreamContext::new(token.clone()),
++        ModelStreamContext::new(token.clone()).with_prompt_cache_key(prompt_cache_key.clone()),
+         &token,
+     );
+     match tokio::time::timeout(timeout, completion).await {
+diff --git a/crates/merry-runtime/src/runtime/permission_execution.rs b/crates/merry-runtime/src/runtime/permission_execution.rs
+index c09eba59..9cd9615b 100644
+--- a/crates/merry-runtime/src/runtime/permission_execution.rs
++++ b/crates/merry-runtime/src/runtime/permission_execution.rs
+@@ -615,6 +615,7 @@ pub(super) async fn review_permission_request(
+                 review_guidance,
+                 workspace_review_notes,
+                 environment,
++                Some(inner.models.prompt_cache_key.clone()),
+             )?;
+             let model_result = source
+                 .review(
+diff --git a/crates/merry-runtime/src/runtime/session_topic.rs b/crates/merry-runtime/src/runtime/session_topic.rs
+index 4acc9df4..ac65ebf9 100644
+--- a/crates/merry-runtime/src/runtime/session_topic.rs
++++ b/crates/merry-runtime/src/runtime/session_topic.rs
+@@ -7,6 +7,7 @@
+ 
+ use std::{sync::Arc, time::Duration};
+ 
++use merry_core::SessionId;
+ use merry_llm::{
+     GenerationConfig, ModelContent, ModelInputItem, ModelMessage, ModelMessageRole, ModelRequest,
+     ModelStreamContext,
+@@ -96,8 +97,9 @@ pub(super) async fn schedule(inner: &Arc<RuntimeInner>) {
+     let weak_inner = Arc::downgrade(inner);
+     let cancel = CancellationToken::new();
+     let task_cancel = cancel.clone();
++    let prompt_cache_key = inner.models.prompt_cache_key.clone();
+     let handle = tokio::spawn(async move {
+-        generate(weak_inner, config, prompt, task_cancel).await;
++        generate(weak_inner, config, prompt, task_cancel, prompt_cache_key).await;
+     });
+     inner
+         .session
+@@ -128,8 +130,9 @@ async fn generate(
+     config: ModelProviderConfig,
+     prompt: String,
+     cancel: CancellationToken,
++    prompt_cache_key: SessionId,
+ ) {
+-    let topic = match request_topic(&config, &prompt, &cancel).await {
++    let topic = match request_topic(&config, &prompt, &cancel, &prompt_cache_key).await {
+         Ok(topic) => topic,
+         Err(TopicError::Cancelled) => return,
+         Err(error) => {
+@@ -154,6 +157,7 @@ async fn request_topic(
+     config: &ModelProviderConfig,
+     prompt: &str,
+     cancel: &CancellationToken,
++    prompt_cache_key: &SessionId,
+ ) -> Result<String, TopicError> {
+     let system = ModelInputItem::Message(ModelMessage::new(
+         ModelMessageRole::System,
+@@ -174,7 +178,7 @@ async fn request_topic(
+     let completion = complete_single_text(
+         provider.as_ref(),
+         request,
+-        ModelStreamContext::new(cancel.clone()),
++        ModelStreamContext::new(cancel.clone()).with_prompt_cache_key(prompt_cache_key.clone()),
+         cancel,
+     );
+     match tokio::time::timeout(TOPIC_REQUEST_TIMEOUT, completion).await {

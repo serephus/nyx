@@ -88,6 +88,10 @@
         rust-overlay.follows = "rust-overlay";
       };
     };
+    merry = {
+      url = "github:locez/merry";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     nixit = {
       url = "github:serephus/nixit";
       inputs = {
