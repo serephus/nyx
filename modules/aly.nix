@@ -52,6 +52,7 @@
       })
       den.aspects.cocoon
       den.aspects.komi
+      den.aspects.rustle
     ];
 
     # host NixOS configuration

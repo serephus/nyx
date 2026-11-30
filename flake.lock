@@ -594,6 +594,7 @@
         "pre-commit-hooks": "pre-commit-hooks",
         "preservation": "preservation",
         "rust-overlay": "rust-overlay",
+        "rustle": "rustle",
         "telagent": "telagent",
         "truesight": "truesight",
         "vaultix": "vaultix",
@@ -635,6 +636,38 @@
       "original": {
         "owner": "oxalica",
         "repo": "rust-overlay",
+        "type": "github"
+      }
+    },
+    "rustle": {
+      "inputs": {
+        "crate2nix": [
+          "crate2nix"
+        ],
+        "flake-utils": [
+          "flake-utils"
+        ],
+        "nixit": [
+          "nixit"
+        ],
+        "nixpkgs": [
+          "nixpkgs"
+        ],
+        "rust-overlay": [
+          "rust-overlay"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796003808,
+        "narHash": "sha256-BxdEb+M+qmjtCUR1WgyGqNXHl0dLw74KDnhG5DOUbtA=",
+        "owner": "serephus",
+        "repo": "rustle",
+        "rev": "9c79c18725b76b0fc719ba8e4ad1858340aabaf7",
+        "type": "github"
+      },
+      "original": {
+        "owner": "serephus",
+        "repo": "rustle",
         "type": "github"
       }
     },
