@@ -161,17 +161,19 @@
         ndkHome = composition: "${androidHome composition}/ndk/${ndkVersion}";
         buildTools = composition: "${androidHome composition}/build-tools/${buildToolsVersion}";
 
-        # A release APK, built hermetically (crates come from Cargo.lock).
+        # A debug or release APK, built hermetically (crates come from Cargo.lock).
         #
         # `cargo apk` refuses to produce an unsigned release build, so it is
-        # signed with a throwaway key generated during the build. `nix run .#sign`
-        # and `nix run .#install` re-sign it with your own key.
+        # signed with a throwaway key generated during the build. Debug builds use
+        # the NDK's default debug key. `nix run .#sign` and the `install` apps
+        # re-sign the APK with your own key.
         apkFor =
           {
             target ? "aarch64-linux-android",
+            release ? true,
           }:
           pkgs.rustPlatform.buildRustPackage {
-            pname = "template-apk";
+            pname = if release then "template-apk" else "template-apk-debug";
             version = (fromTOML (builtins.readFile ./Cargo.toml)).package.version;
 
             src = ./.;
@@ -195,15 +197,17 @@
               runHook preBuild
 
               export HOME=$TMPDIR
-              keytool -genkeypair -noprompt \
-                -keystore "$TMPDIR/build.keystore" \
-                -storepass throwaway -keypass throwaway \
-                -alias template -keyalg RSA -keysize 2048 -validity 10000 \
-                -dname "CN=Template build key, O=Template, C=US" >/dev/null
-              export CARGO_APK_RELEASE_KEYSTORE="$TMPDIR/build.keystore"
-              export CARGO_APK_RELEASE_KEYSTORE_PASSWORD=throwaway
+              ${lib.optionalString release ''
+                keytool -genkeypair -noprompt \
+                  -keystore "$TMPDIR/build.keystore" \
+                  -storepass throwaway -keypass throwaway \
+                  -alias template -keyalg RSA -keysize 2048 -validity 10000 \
+                  -dname "CN=Template build key, O=Template, C=US" >/dev/null
+                export CARGO_APK_RELEASE_KEYSTORE="$TMPDIR/build.keystore"
+                export CARGO_APK_RELEASE_KEYSTORE_PASSWORD=throwaway
+              ''}
 
-              cargo apk build --lib --release --target ${target}
+              cargo apk build --lib ${lib.optionalString release "--release"} --target ${target}
 
               runHook postBuild
             '';
@@ -211,12 +215,12 @@
             installPhase = ''
               runHook preInstall
               mkdir -p $out
-              cp target/release/apk/template.apk $out/template.apk
+              cp target/${if release then "release" else "debug"}/apk/template.apk $out/template.apk
               runHook postInstall
             '';
 
             meta = {
-              description = "Android template APK for ${target}";
+              description = "Android template ${if release then "release" else "debug"} APK for ${target}";
               platforms = lib.platforms.linux;
             };
           };
@@ -547,48 +551,64 @@
           apksigner verify --print-certs "$apk" | head -n 3
         '';
 
-        buildApp = pkgs.writeShellScriptBin "template-build" ''
-          set -euo pipefail
-          out=''${1:-./template.apk}
-          cp -f ${apkFor { }}/template.apk "$out"
-          chmod u+w "$out"
-          echo "wrote $out ($(du -h "$out" | cut -f1))"
-          echo "it is signed with a throwaway build key;"
-          echo "run 'nix run .#sign -- $out' to sign it with yours"
-        '';
+        mkBuildApp =
+          { release }:
+          let
+            profile = if release then "release" else "debug";
+            keyMessage = if release then "throwaway release" else "default debug";
+          in
+          pkgs.writeShellScriptBin "template-build-${profile}" ''
+            set -euo pipefail
+            out=''${1:-./template.apk}
+            cp -f ${apkFor { inherit release; }}/template.apk "$out"
+            chmod u+w "$out"
+            echo "wrote $out ($(du -h "$out" | cut -f1))"
+            echo "it is signed with a ${keyMessage} key;"
+            echo "run 'nix run .#sign -- $out' to sign it with yours"
+          '';
 
-        installApp = pkgs.writeShellScriptBin "template-install" ''
-          set -euo pipefail
+        mkInstallApp =
+          { release }:
+          let
+            profile = if release then "release" else "debug";
+          in
+          pkgs.writeShellScriptBin "template-install-${profile}" ''
+            set -euo pipefail
 
-          export PATH=${
-            lib.makeBinPath [
-              sdk.androidsdk
-              jdk
-            ]
-          }:$PATH
+            export PATH=${
+              lib.makeBinPath [
+                sdk.androidsdk
+                jdk
+              ]
+            }:$PATH
 
-          apk=''${1:-}
-          if [[ -z $apk ]]; then
-            apk=$(mktemp --suffix=.apk)
-            cp ${apkFor { }}/template.apk "$apk"
-            chmod u+w "$apk"
-            trap 'rm -f "$apk"' EXIT
-          fi
+            apk=''${1:-}
+            if [[ -z $apk ]]; then
+              apk=$(mktemp --suffix=.apk)
+              cp ${apkFor { inherit release; }}/template.apk "$apk"
+              chmod u+w "$apk"
+              trap 'rm -f "$apk"' EXIT
+            fi
 
-          # Always re-sign: the APK from the nix store uses a throwaway key.
-          ${signScript}/bin/template-sign "$apk"
+            # Always re-sign: the APK from the nix store has a build-only key.
+            ${signScript}/bin/template-sign "$apk"
 
-          devices=$(adb devices | awk 'NR > 1 && $2 == "device"' | wc -l)
-          if [[ -z ''${ANDROID_SERIAL:-} && $devices -gt 1 ]]; then
-            echo "more than one device is connected; pick one with ANDROID_SERIAL=<serial>" >&2
-            adb devices >&2
-            exit 1
-          fi
+            devices=$(adb devices | awk 'NR > 1 && $2 == "device"' | wc -l)
+            if [[ -z ''${ANDROID_SERIAL:-} && $devices -gt 1 ]]; then
+              echo "more than one device is connected; pick one with ANDROID_SERIAL=<serial>" >&2
+              adb devices >&2
+              exit 1
+            fi
 
-          adb install -r "$apk"
-          adb shell am start -n dev.serephus.template/android.app.NativeActivity
-          echo "template installed and launched"
-        '';
+            adb install -r "$apk"
+            adb shell am start -n dev.serephus.template/android.app.NativeActivity
+            echo "template installed and launched"
+          '';
+
+        buildAppDebug = mkBuildApp { release = false; };
+        buildAppRelease = mkBuildApp { release = true; };
+        installAppDebug = mkInstallApp { release = false; };
+        installAppRelease = mkInstallApp { release = true; };
 
         runApp = pkgs.writeShellScriptBin "template-run" ''
           set -euo pipefail
@@ -625,104 +645,118 @@
           abiVersions = [ "x86_64" ];
         };
 
-        emulatorApp = pkgs.writeShellScriptBin "template-emulator" ''
-          set -euo pipefail
+        mkEmulatorApp =
+          { release }:
+          let
+            profile = if release then "release" else "debug";
+            apk = apkFor {
+              target = "x86_64-linux-android";
+              inherit release;
+            };
+          in
+          pkgs.writeShellScriptBin "template-emulator-${profile}" ''
+            set -euo pipefail
 
-          export PATH=${
-            lib.makeBinPath [
-              emulatorSdk.androidsdk
-              jdk
-            ]
-          }:$PATH
-          export ANDROID_HOME=${androidHome emulatorSdk}
-          export ANDROID_SDK_ROOT=$ANDROID_HOME
-          export ANDROID_USER_HOME=''${ANDROID_USER_HOME:-$HOME/.android}
+            export PATH=${
+              lib.makeBinPath [
+                emulatorSdk.androidsdk
+                jdk
+              ]
+            }:$PATH
+            export ANDROID_HOME=${androidHome emulatorSdk}
+            export ANDROID_SDK_ROOT=$ANDROID_HOME
+            export ANDROID_USER_HOME=''${ANDROID_USER_HOME:-$HOME/.android}
 
-          # A virtual device needs several GB; keep it next to the project so it
-          # does not fill up a small home directory.
-          if [[ -z ''${ANDROID_AVD_HOME:-} ]]; then
+            # A virtual device needs several GB; keep it next to the project so it
+            # does not fill up a small home directory.
+            if [[ -z ''${ANDROID_AVD_HOME:-} ]]; then
+              if [[ -f Cargo.toml ]]; then
+                ANDROID_AVD_HOME=$PWD/.android/avd
+              else
+                ANDROID_AVD_HOME=$ANDROID_USER_HOME/avd
+              fi
+            fi
+            export ANDROID_AVD_HOME
+            mkdir -p "$ANDROID_AVD_HOME"
             if [[ -f Cargo.toml ]]; then
-              ANDROID_AVD_HOME=$PWD/.android/avd
+              export TMPDIR=$PWD/.android/tmp
+              mkdir -p "$TMPDIR"
+            fi
+
+            avd=''${APP_AVD:-template_api${androidSdkVersion}}
+            image="system-images;android-${androidSdkVersion};google_apis;x86_64"
+
+            if [[ -z ''${ANDROID_SERIAL:-} ]]; then
+              if ! avdmanager list avd -c 2>/dev/null | grep -qx "$avd"; then
+                echo "creating AVD '$avd' ($image) in $ANDROID_AVD_HOME"
+                echo no | avdmanager create avd --force -n "$avd" -k "$image" -d pixel_6 >/dev/null
+              fi
+
+              # The Pixel 6 profile is 1080x2400 at 10 GB of user data; both are
+              # more than needed, and a smaller surface keeps software rendering
+              # responsive.
+              config=$ANDROID_AVD_HOME/$avd.avd/config.ini
+              if [[ -f $config ]]; then
+                sed -i -E \
+                  -e 's/^disk\.dataPartition\.size *=.*/disk.dataPartition.size = 2G/' \
+                  -e 's/^hw\.lcd\.width *=.*/hw.lcd.width = 720/' \
+                  -e 's/^hw\.lcd\.height *=.*/hw.lcd.height = 1280/' \
+                  -e 's/^hw\.lcd\.density *=.*/hw.lcd.density = 320/' \
+                  "$config"
+              fi
+
+              echo "booting the emulator (the first start takes a minute)"
+              # shellcheck disable=SC2086
+              "$ANDROID_HOME/emulator/emulator" -avd "$avd" \
+                -no-snapshot -no-boot-anim \
+                ''${APP_EMULATOR_FLAGS:--gpu auto} &
+              emulator_pid=$!
+              trap 'kill $emulator_pid 2>/dev/null || true' EXIT
+
+              # `adb wait-for-device` refuses to run when a phone is attached as
+              # well, so poll for the emulator instead.
+              serial=""
+              for _ in $(seq 180); do
+                serial=$(adb devices | awk '$1 ~ /^emulator-/ && $2 == "device" { print $1; exit }')
+                [[ -n $serial ]] && break
+                sleep 1
+              done
+              [[ -n $serial ]] || { echo "the emulator did not start" >&2; exit 1; }
             else
-              ANDROID_AVD_HOME=$ANDROID_USER_HOME/avd
-            fi
-          fi
-          export ANDROID_AVD_HOME
-          mkdir -p "$ANDROID_AVD_HOME"
-          if [[ -f Cargo.toml ]]; then
-            export TMPDIR=$PWD/.android/tmp
-            mkdir -p "$TMPDIR"
-          fi
-
-          avd=''${APP_AVD:-template_api${androidSdkVersion}}
-          image="system-images;android-${androidSdkVersion};google_apis;x86_64"
-
-          if [[ -z ''${ANDROID_SERIAL:-} ]]; then
-            if ! avdmanager list avd -c 2>/dev/null | grep -qx "$avd"; then
-              echo "creating AVD '$avd' ($image) in $ANDROID_AVD_HOME"
-              echo no | avdmanager create avd --force -n "$avd" -k "$image" -d pixel_6 >/dev/null
+              serial=$ANDROID_SERIAL
             fi
 
-            # The Pixel 6 profile is 1080x2400 at 10 GB of user data; both are
-            # more than needed, and a smaller surface keeps software rendering
-            # responsive.
-            config=$ANDROID_AVD_HOME/$avd.avd/config.ini
-            if [[ -f $config ]]; then
-              sed -i -E \
-                -e 's/^disk\.dataPartition\.size *=.*/disk.dataPartition.size = 2G/' \
-                -e 's/^hw\.lcd\.width *=.*/hw.lcd.width = 720/' \
-                -e 's/^hw\.lcd\.height *=.*/hw.lcd.height = 1280/' \
-                -e 's/^hw\.lcd\.density *=.*/hw.lcd.density = 320/' \
-                "$config"
-            fi
-
-            echo "booting the emulator (the first start takes a minute)"
-            # shellcheck disable=SC2086
-            "$ANDROID_HOME/emulator/emulator" -avd "$avd" \
-              -no-snapshot -no-boot-anim \
-              ''${APP_EMULATOR_FLAGS:--gpu auto} &
-            emulator_pid=$!
-            trap 'kill $emulator_pid 2>/dev/null || true' EXIT
-
-            # `adb wait-for-device` refuses to run when a phone is attached as
-            # well, so poll for the emulator instead.
-            serial=""
-            for _ in $(seq 180); do
-              serial=$(adb devices | awk '$1 ~ /^emulator-/ && $2 == "device" { print $1; exit }')
-              [[ -n $serial ]] && break
-              sleep 1
+            echo -n "waiting for Android to finish booting"
+            until [[ "$(adb -s "$serial" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" == 1 ]]; do
+              echo -n "."
+              sleep 2
             done
-            [[ -n $serial ]] || { echo "the emulator did not start" >&2; exit 1; }
-          else
-            serial=$ANDROID_SERIAL
-          fi
+            echo
 
-          echo -n "waiting for Android to finish booting"
-          until [[ "$(adb -s "$serial" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" == 1 ]]; do
-            echo -n "."
-            sleep 2
-          done
-          echo
+            # The APK is signed with a build-only key that changes when the code
+            # does, so upgrading over an older install fails; start clean then.
+            if ! adb -s "$serial" install -r ${apk}/template.apk; then
+              echo "installing failed (different signing key?), reinstalling from scratch"
+              adb -s "$serial" uninstall dev.serephus.template >/dev/null 2>&1 || true
+              adb -s "$serial" install ${apk}/template.apk
+            fi
+            adb -s "$serial" shell am start -n dev.serephus.template/android.app.NativeActivity
+            echo "template is running on $serial; press Ctrl-C to shut the emulator down"
 
-          # The APK is signed with a throwaway key that changes when the code
-          # does, so upgrading over an older install fails; start clean then.
-          if ! adb -s "$serial" install -r ${apkFor { target = "x86_64-linux-android"; }}/template.apk; then
-            echo "installing failed (different signing key?), reinstalling from scratch"
-            adb -s "$serial" uninstall dev.serephus.template >/dev/null 2>&1 || true
-            adb -s "$serial" install ${apkFor { target = "x86_64-linux-android"; }}/template.apk
-          fi
-          adb -s "$serial" shell am start -n dev.serephus.template/android.app.NativeActivity
-          echo "template is running on $serial; press Ctrl-C to shut the emulator down"
-
-          if [[ -n ''${emulator_pid:-} ]]; then
-            wait "$emulator_pid"
-          fi
-        '';
+            if [[ -n ''${emulator_pid:-} ]]; then
+              wait "$emulator_pid"
+            fi
+          '';
 
         apps' = {
-          build = {
+          build-debug = {
             type = "app";
-            program = "${buildApp}/bin/template-build";
+            program = "${buildAppDebug}/bin/template-build-debug";
+            meta.description = "Build a debug APK and copy it to ./template.apk";
+          };
+          build-release = {
+            type = "app";
+            program = "${buildAppRelease}/bin/template-build-release";
             meta.description = "Build a release APK and copy it to ./template.apk";
           };
           sign = {
@@ -730,20 +764,33 @@
             program = "${signScript}/bin/template-sign";
             meta.description = "Sign an APK with your keystore or a PKCS#11 token (YubiKey)";
           };
-          install = {
+          install-debug = {
             type = "app";
-            program = "${installApp}/bin/template-install";
-            meta.description = "Sign the APK with your key, install it on the connected phone and launch it";
+            program = "${installAppDebug}/bin/template-install-debug";
+            meta.description = "Sign the debug APK with your key, install it on the connected phone and launch it";
+          };
+          install-release = {
+            type = "app";
+            program = "${installAppRelease}/bin/template-install-release";
+            meta.description = "Sign the release APK with your key, install it on the connected phone and launch it";
           };
           run = {
             type = "app";
             program = "${runApp}/bin/template-run";
             meta.description = "Debug build from this checkout, installed and started on the connected phone";
           };
-          default = {
+        };
+
+        emulatorApps = {
+          emulator-debug = {
             type = "app";
-            program = "${buildApp}/bin/template-build";
-            meta.description = "Build a release APK and copy it to ./template.apk";
+            program = "${mkEmulatorApp { release = false; }}/bin/template-emulator-debug";
+            meta.description = "Boot an Android emulator (x86_64), install the debug APK and launch it";
+          };
+          emulator-release = {
+            type = "app";
+            program = "${mkEmulatorApp { release = true; }}/bin/template-emulator-release";
+            meta.description = "Boot an Android emulator (x86_64), install the release APK and launch it";
           };
         };
 
@@ -807,25 +854,45 @@
 
         packages =
           let
-            apk = apkFor { };
+            apk-debug = apkFor { release = false; };
+            apk-release = apkFor { release = true; };
+            apk-x86_64-debug = apkFor {
+              target = "x86_64-linux-android";
+              release = false;
+            };
+            apk-x86_64-release = apkFor {
+              target = "x86_64-linux-android";
+              release = true;
+            };
           in
           {
-            inherit apk;
-            default = apk;
-            # x86_64 build, used by `nix run .#emulator`.
-            apk-x86_64 = apkFor { target = "x86_64-linux-android"; };
+            inherit
+              apk-debug
+              apk-release
+              apk-x86_64-debug
+              apk-x86_64-release
+              ;
+
+            # Short aliases: `apk` stays the release APK.
+            apk = apk-release;
+            apk-x86_64 = apk-x86_64-release;
+            default = apk-release;
           };
 
         # The emulator is x86_64-only, so that app is only exposed there.
         apps =
-          apps'
-          // lib.optionalAttrs (system == "x86_64-linux") {
-            emulator = {
-              type = "app";
-              program = "${emulatorApp}/bin/template-emulator";
-              meta.description = "Boot an Android emulator (x86_64), install the app and launch it";
+          let
+            allApps = apps' // {
+              # Short aliases keep the old names working; they all use release.
+              build = apps'.build-release;
+              install = apps'.install-release;
+              default = apps'.build-release;
             };
-          };
+          in
+          allApps
+          // lib.optionalAttrs (system == "x86_64-linux") (
+            emulatorApps // { emulator = emulatorApps.emulator-release; }
+          );
       }
     );
 }
