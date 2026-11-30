@@ -12,7 +12,15 @@
         imports = [ inputs.truesight.nixosModules.default ];
         vaultix.secrets = {
           steamApiKey.file = ./steam-api-key.age;
+          telegramBotToken.file = ./telegram-bot-token.age;
+          telegramChatId.file = ./telegram-chat-id.age;
         };
+
+        vaultix.templates.truesightEnv = {
+          name = "truesight.env";
+          content = "TRUESIGHT_TELEGRAM_CHAT_ID=${config.vaultix.placeholder.telegramChatId}";
+        };
+
         services.truesight = {
           enable = true;
           steamApiKeysFile = config.vaultix.secrets.steamApiKey.path;
@@ -26,9 +34,25 @@
             pollIntervalMs = 6000;
             minPollIntervalMs = 3000;
             maxPollIntervalMs = 16000;
+
+            # Optional: daily maximum-lag report via a Telegram bot.
+            lagReport = {
+              enable = true;
+              intervalSecs = 86400;
+            };
+          };
+          telegram = {
+            botTokenFile = config.vaultix.secrets.telegramBotToken.path;
+            # this is just a dummy value
+            chatId = config.vaultix.placeholder.telegramChatId;
           };
           nginx.enable = false;
         };
+
+        systemd.services.truesight.serviceConfig.EnvironmentFile = [
+          config.vaultix.templates.truesightEnv.path
+        ];
+
         preservation.preserveAt."/persist" = {
           directories = [
             "/var/lib/clickhouse"

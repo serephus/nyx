@@ -36,6 +36,7 @@
       url = "github:nix-community/crate2nix";
       inputs = {
         cachix.follows = "cachix";
+        flake-compat.follows = "flake-compat";
         flake-parts.follows = "flake-parts";
         nixpkgs.follows = "nixpkgs";
         pre-commit-hooks.follows = "pre-commit-hooks";
@@ -77,10 +78,6 @@
         rust-overlay.follows = "rust-overlay";
       };
     };
-    naersk = {
-      url = "github:nix-community/naersk";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
     nixit = {
       url = "github:serephus/nixit";
       inputs = {
@@ -114,6 +111,16 @@
       url = "github:oxalica/rust-overlay";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    rustle = {
+      url = "github:serephus/rustle";
+      inputs = {
+        crate2nix.follows = "crate2nix";
+        flake-utils.follows = "flake-utils";
+        nixit.follows = "nixit";
+        nixpkgs.follows = "nixpkgs";
+        rust-overlay.follows = "rust-overlay";
+      };
+    };
     telagent = {
       url = "github:serephus/telagent";
       inputs = {
@@ -127,8 +134,8 @@
     truesight = {
       url = "github:serephus/truesight";
       inputs = {
+        crate2nix.follows = "crate2nix";
         flake-utils.follows = "flake-utils";
-        naersk.follows = "naersk";
         nixit.follows = "nixit";
         nixpkgs.follows = "nixpkgs";
         rust-overlay.follows = "rust-overlay";
