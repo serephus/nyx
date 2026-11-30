@@ -39,6 +39,8 @@
             ds = "https://chat.deepseek.com";
             gc = "https://gitcode.com";
             cb = "https://codeberg.org";
+            oc = "https://opencode.ai/console/workspace";
+            mf = "https://dashboard.mergify.com";
           };
           searchEngines = {
             DEFAULT = "https://google.com/search?q={}";
