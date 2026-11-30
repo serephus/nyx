@@ -204,9 +204,10 @@
         };
 
         apps' = {
-          apk = mkGradleApp "apk" "assembleDebug";
-          release = mkGradleApp "release" "assembleRelease";
-          install = mkGradleApp "install" "installDebug";
+          apk-debug = mkGradleApp "apk-debug" "assembleDebug";
+          apk-release = mkGradleApp "apk-release" "assembleRelease";
+          install-debug = mkGradleApp "install-debug" "installDebug";
+          install-release = mkGradleApp "install-release" "installRelease";
           lint = mkGradleApp "lint" "lintDebug";
           test = mkGradleApp "test" "testDebugUnitTest";
           clean = mkGradleApp "clean" "clean";
@@ -214,7 +215,11 @@
       in
       {
         apps = apps' // {
-          default = apps'.apk;
+          # Debug is the everyday build, release is what gets shipped.
+          apk = apps'.apk-debug;
+          release = apps'.apk-release;
+          install = apps'.install-debug;
+          default = apps'.apk-debug;
         };
 
         devShells = {

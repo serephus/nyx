@@ -44,15 +44,18 @@ Or through the flake apps (they locate the repo root, so they work from any
 subdirectory):
 
 ```console
-nix run .#apk       # assembleDebug
-nix run .#install   # installDebug
-nix run .#lint
-nix run .#test
-nix run .#release   # assembleRelease
+nix run .#apk-debug        # assembleDebug
+nix run .#apk-release      # assembleRelease
+nix run .#install-debug    # installDebug
+nix run .#install-release  # installRelease
+nix run .#lint             # lintDebug
+nix run .#test             # testDebugUnitTest
 nix run .#clean
 ```
 
-`.#apk` is the default app, so `nix run .` builds the debug APK.
+`.#apk-debug` is the default app, so `nix run .` builds the debug APK. The short
+names `apk` and `install` are aliases for the debug variants; `release` is an
+alias for `apk-release`.
 
 > The apps shell out to Gradle outside the Nix sandbox. Nixpkgs no longer provides
 > `buildGradleAndroidApplication`, and a reproducible offline Gradle build would

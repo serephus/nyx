@@ -59,13 +59,17 @@ and `cargo apk` would otherwise also try the desktop binary target.
 Or through the flake apps, which need no shell:
 
 ```console
-nix run .#build            # release APK -> ./template.apk (throwaway signing key)
+nix run .#build-debug      # debug APK -> ./template.apk (default debug key)
+nix run .#build-release    # release APK -> ./template.apk (throwaway signing key)
 nix run .#sign -- app.apk  # re-sign with your key
-nix run .#install          # sign with your key, install and launch on the phone
-nix run .#emulator         # boot an AVD, install the x86_64 APK and launch it
+nix run .#install-debug    # sign the debug APK with your key, install and launch it
+nix run .#install-release  # sign the release APK with your key, install and launch it
+nix run .#emulator-debug   # boot an AVD, install the x86_64 debug APK and launch it
+nix run .#emulator-release # boot an AVD, install the x86_64 release APK and launch it
 ```
 
-`.#build` is the default, so `nix run .` produces an APK.
+`.#build-release` is the default, so `nix run .` produces a release APK. The short
+names `build`, `install` and `emulator` are aliases for the release variants.
 
 | Variable | Used by | Meaning |
 | --- | --- | --- |
@@ -97,8 +101,9 @@ src/main.rs            desktop binary
 - Quitting ends the process on purpose. winit can create only one event loop per
   process and Android reuses cached processes, so an app that survived its
   Activity could never be opened again (`EventLoop can't be recreated`).
-- `packages.apk` builds hermetically from `Cargo.lock` and is cacheable; it is
-  signed with a throwaway key, so `sign`/`install` re-sign before use.
+- `packages.apk-debug` and `packages.apk-release` (also `apk`) build hermetically
+  from `Cargo.lock` and are cacheable; the release APK is signed with a throwaway
+  key, so `sign`/`install` re-sign before use.
 - The emulator has its own SDK composition, so the ~1.5 GiB system image never
   lands in the dev shell. The AVD lives in `./.android/avd`.
 
