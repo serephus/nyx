@@ -23,6 +23,7 @@
       inputs.flake-parts.follows = "flake-parts";
       inputs.pre-commit-hooks.follows = "pre-commit-hooks";
       inputs.cachix.follows = "cachix";
+      inputs.flake-compat.follows = "flake-compat";
     };
 
     naersk = {

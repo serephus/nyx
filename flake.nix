@@ -36,6 +36,7 @@
       url = "github:nix-community/crate2nix";
       inputs = {
         cachix.follows = "cachix";
+        flake-compat.follows = "flake-compat";
         flake-parts.follows = "flake-parts";
         nixpkgs.follows = "nixpkgs";
         pre-commit-hooks.follows = "pre-commit-hooks";
