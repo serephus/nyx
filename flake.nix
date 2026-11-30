@@ -78,10 +78,6 @@
         rust-overlay.follows = "rust-overlay";
       };
     };
-    naersk = {
-      url = "github:nix-community/naersk";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
     nixit = {
       url = "github:serephus/nixit";
       inputs = {
@@ -138,8 +134,8 @@
     truesight = {
       url = "github:serephus/truesight";
       inputs = {
+        crate2nix.follows = "crate2nix";
         flake-utils.follows = "flake-utils";
-        naersk.follows = "naersk";
         nixit.follows = "nixit";
         nixpkgs.follows = "nixpkgs";
         rust-overlay.follows = "rust-overlay";

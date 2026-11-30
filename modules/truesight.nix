@@ -7,7 +7,7 @@
         nixit.follows = "nixit";
         nixpkgs.follows = "nixpkgs";
         rust-overlay.follows = "rust-overlay";
-        naersk.follows = "naersk";
+        crate2nix.follows = "crate2nix";
       };
     };
   };
