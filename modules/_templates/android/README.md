@@ -44,18 +44,22 @@ Or through the flake apps (they locate the repo root, so they work from any
 subdirectory):
 
 ```console
-nix run .#apk-debug        # assembleDebug
-nix run .#apk-release      # assembleRelease
-nix run .#install-debug    # installDebug
-nix run .#install-release  # installRelease
-nix run .#lint             # lintDebug
-nix run .#test             # testDebugUnitTest
+nix run .#build-debug                # assembleDebug, copy to ./template-debug.apk
+nix run .#build-release              # assembleRelease, copy to ./template-release.apk
+nix run .#install-debug              # build, install, launch on the connected phone
+nix run .#install-release            # build, re-sign, install, launch (see Signing)
+nix run .#install-release -- --pkcs11  # ... re-signed with a YubiKey
+nix run .#sign -- --pkcs11           # re-sign an APK with a YubiKey
+nix run .#lint                       # lintDebug
+nix run .#test                       # testDebugUnitTest
 nix run .#clean
 ```
 
-`.#apk-debug` is the default app, so `nix run .` builds the debug APK. The short
-names `apk` and `install` are aliases for the debug variants; `release` is an
-alias for `apk-release`.
+The build apps take an optional output path, e.g.
+`nix run .#build-release -- /tmp/template.apk`. `.#apk-debug` and `.#apk` are
+aliases for `build-debug` (the default app, so `nix run .` does too),
+`.#apk-release` and `.#release` alias `build-release`, and `.#install` aliases
+`install-debug`.
 
 > The apps shell out to Gradle outside the Nix sandbox. Nixpkgs no longer provides
 > `buildGradleAndroidApplication`, and a reproducible offline Gradle build would
@@ -110,8 +114,9 @@ CI job carries that exact name.
 
 ## Signing
 
-Debug builds work out of the box. For release builds create `keystore.properties`
-in the project root (gitignored):
+Debug builds work out of the box with the SDK's debug key. For release builds
+create `keystore.properties` in the project root (gitignored) if you want Gradle
+to sign them:
 
 ```properties
 storeFile=release.jks
@@ -120,8 +125,54 @@ keyAlias=...
 keyPassword=...
 ```
 
-Without it, `assembleRelease` falls back to the debug signing key. That is fine for
+Without it, `assembleRelease` falls back to the debug key. That is fine for
 local testing but not for publishing.
+
+`nix run .#install-release` always re-signs the built APK with your own key
+before installing it, so the debug-key fallback is replaced:
+
+- by default with `~/.android/template-release.keystore` (created on first use,
+  password `template`, override with `APP_KEYSTORE` /
+  `APP_KEYSTORE_PASSWORD`), or
+- with a PKCS#11 token such as a YubiKey when `--pkcs11` is passed.
+
+Re-sign an existing APK without installing:
+
+```console
+nix run .#sign -- [--pkcs11] [APK]
+```
+
+Without an argument it signs `app/build/outputs/apk/release/app-release.apk`.
+The PIN is prompted for and passed to `apksigner` through the environment, so it
+never shows up in `ps` or your shell history. `APP_PKCS11_PIN` (e.g. from
+`pass`), `APP_PKCS11_LIB`, `APP_PKCS11_SLOT` and `APP_PKCS11_ALIAS` can be set
+for scripting.
+
+### YubiKey
+
+The signing key lives in PIV slot `9c` (Digital Signature). Once per key:
+
+```console
+ykman piv keys generate --pin-policy once --algorithm RSA2048 9c pubkey.pem
+ykman piv certificates generate --subject "CN=Template" 9c pubkey.pem
+```
+
+Then check what the token sees and sign:
+
+```console
+nix run .#sign -- --list
+nix run .#sign -- --pkcs11 app/build/outputs/apk/release/app-release.apk
+nix run .#install-release -- --pkcs11
+```
+
+Android accepts RSA 2048/3072/4096 and EC P-256 keys; a P-384/P-521 key cannot
+sign APKs. Use PIN policy `once` (not `always`) because Java's PKCS#11 provider
+cannot re-enter the PIN for every signature. If signing fails with
+`CKR_USER_NOT_LOGGED_IN`, regenerate the key with `--pin-policy once`.
+
+On NixOS the token needs pcscd (`services.pcscd.enable = true`); the dev shell
+provides `pcsc_scan`, `pkcs11-tool` and `ykman`. If touch policy is `always`,
+touch the key once per signature scheme while it blinks.
 
 ## Layout
 

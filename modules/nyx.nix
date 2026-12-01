@@ -77,5 +77,13 @@
         ];
       };
     in
-    den.aspects.laptop spec;
+    {
+      includes = [ (den.aspects.laptop spec) ];
+
+      nixos = { lib, ... }: {
+        # the 7th-gen profile pulls in throttled, which exits immediately on this
+        # machine and leaves systemd restarting it in a loop.
+        services.throttled.enable = lib.mkForce false;
+      };
+    };
 }

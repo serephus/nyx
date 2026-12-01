@@ -417,6 +417,13 @@
               window#waybar {
                 min-height: 24px;
               }
+              #workspaces button {
+                /* Override Adwaita's 16px button min-width: niri/workspaces
+                   left-packs its label, so the extra width would otherwise end
+                   up on the right and shift the underline off the numeral. */
+                min-width: 0;
+                padding: 1px 6px;
+              }
               #workspaces button.active {
                 border-bottom: 2px solid #d65d0e;
               }

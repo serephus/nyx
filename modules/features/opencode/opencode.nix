@@ -8,6 +8,7 @@
         includes = [
           (den.aspects.opencode-go-apikey user.userName)
           (den.aspects.deepseek-apikey user.userName)
+          (den.aspects.opencode-server-password user.userName)
         ];
 
         nixos = { user, ... }: {
@@ -79,8 +80,11 @@
                 lsp = true;
               };
 
-              # https://opencode.ai/docs/tui/#configure
-              cli.theme = "everforest";
+              # https://opencode.ai/v2/docs/cli/config
+              cli.theme = {
+                name = "everforest";
+                mode = "system";
+              };
 
               context = ''
                 # Environment
