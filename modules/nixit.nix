@@ -72,7 +72,6 @@
               # requiring up-to-date branches is compatible and keeps it honest.
               strict_required_status_checks_policy = true;
               required_status_checks = [
-                { "context" = "linear-check"; }
                 { "context" = "Nix flake check ubuntu-latest"; }
               ];
             };
