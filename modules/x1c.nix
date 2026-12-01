@@ -15,6 +15,7 @@
             includeHome = true;
           })
           (den.aspects.preservation ephemeralRoot)
+          (den.aspects.niri { })
 
           den.aspects.github
           den.aspects.nixit

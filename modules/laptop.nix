@@ -56,7 +56,6 @@
         den.aspects.logind
 
         den.aspects.desktop
-        den.aspects.niri
 
         den.aspects.common-gui-tools
         den.aspects.alacritty
