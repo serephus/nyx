@@ -1,8 +1,15 @@
+merge_queue:
+  # Check one PR at a time in place. This is required for update_method to
+  # actually rebase the PR's own branch before merging (no temporary batch PR).
+  mode: serial
+  max_parallel_checks: 1
+
 queue_rules:
   - name: rebase-then-merge
     # Rebase the PR branch onto the latest main before merging.
     update_method: rebase
-    # Merge with a merge commit to match the existing history (not a rebase merge).
+    # Then merge with a normal GitHub merge commit ("Merge pull request #N"),
+    # matching the existing history.
     merge_method: merge
     batch_size: 1
     # No requirements: every PR targeting main enters the queue.
