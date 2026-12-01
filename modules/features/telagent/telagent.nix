@@ -35,7 +35,7 @@
           enable = true;
 
           opencode = {
-            backend = "v1";
+            backend = "v2";
             url = "http://127.0.0.1:4096";
           };
 
@@ -73,15 +73,13 @@
 
         programs.fish.functions.opencode = ''
           if test (count $argv) -eq 0
-              command opencode attach http://127.0.0.1:4096 --dir "$PWD"
+              command opencode --server http://127.0.0.1:4096 "$PWD"
           else
               switch $argv[1]
-                  case '--help' '-h' '--version' '-v' completion acp mcp attach run debug providers agent upgrade uninstall serve web models stats export import github pr session plugin db
+                  case '--help' '-h' '--version' '-v' '--completions' upgrade update uninstall acp api debug auth mcp plugin models stats mini run session service reload pair serve
                       command opencode $argv
-                  case '-*'
-                      command opencode attach http://127.0.0.1:4096 --dir "$PWD" $argv
                   case '*'
-                      command opencode attach http://127.0.0.1:4096 --dir "$argv[1]" $argv[2..-1]
+                      command opencode --server http://127.0.0.1:4096 $argv
               end
           end
         '';
