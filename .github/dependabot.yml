@@ -9,6 +9,7 @@ updates:
     directory: "/"
     schedule:
       interval: "weekly"
+    rebase-strategy: "disabled"
     commit-message:
       prefix: "build(deps)"
 
@@ -17,6 +18,7 @@ updates:
     schedule:
       interval: "weekly"
     open-pull-requests-limit: 100
+    rebase-strategy: "disabled"
     commit-message:
       prefix: "build(deps)"
 
@@ -36,5 +38,6 @@ updates:
       - "/modules/_templates/zig/.github/workflows"
     schedule:
       interval: "monthly"
+    rebase-strategy: "disabled"
     commit-message:
       prefix: "build(deps)"
