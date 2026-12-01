@@ -19,6 +19,9 @@
             # the official pkgs.ollama-cuda package didn't build with computing
             # capacities 6.1, so we have to override it here
             cudaArches = [ "61" ];
+            # Tesla P40 is Pascal (sm_61), which CUDA 13 dropped support for.
+            # Stay on CUDA 12 so nvcc can still target it.
+            cudaPackages = pkgs.cudaPackages_12;
           };
           environmentVariables = {
             OLLAMA_CONTEXT_LENGTH = "65536";
