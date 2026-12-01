@@ -8,6 +8,8 @@ queue_rules:
   - name: rebase-then-merge
     # Rebase the PR branch onto the latest main before merging.
     update_method: rebase
+    # Allows rebasing in place PRs opened by other bot Apps (e.g. Dependabot).
+    update_bot_account: serephus
     # Then merge with a normal GitHub merge commit ("Merge pull request #N"),
     # matching the existing history.
     merge_method: merge
