@@ -63,15 +63,24 @@
       };
       pr = {
         enforcement = "active";
+        bypass_actors = [
+          {
+            actor_id = 10562;
+            actor_type = "integration";
+            bypass_mode = "exempt";
+          }
+        ];
         conditions.ref_name.include = [ "~DEFAULT_BRANCH" ];
         rules = [
           {
             type = "required_status_checks";
             parameters = {
+              # In-place checks rebase the PR branch before merging, so
+              # requiring up-to-date branches is compatible and keeps it honest.
               strict_required_status_checks_policy = true;
               required_status_checks = [
-                { "context" = "linear-check"; }
                 { "context" = "Nix flake check ubuntu-latest"; }
+                { "context" = "Mergify Merge Protections"; integration_id = 10562; }
               ];
             };
           }
