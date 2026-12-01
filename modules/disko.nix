@@ -165,7 +165,7 @@ let
         parts:
         lib.listToAttrs (
           lib.imap0 (
-            i: p: lib.nameValuePair p.name ({ priority = 100 + i; } // builtins.removeAttrs p [ "priority" ])
+            i: p: lib.nameValuePair p.name ({ priority = 100 + i; } // removeAttrs p [ "priority" ])
           ) parts
         );
 
@@ -174,8 +174,6 @@ let
     {
       nixos = {
         imports = [ inputs.disko.nixosModules.disko ];
-        # FIDO2 enrollment/unlocking needs the systemd-based initrd
-        boot.initrd.systemd.enable = lib.mkIf fido2 true;
         disko.devices = {
           disk."${name}" = {
             type = "disk";

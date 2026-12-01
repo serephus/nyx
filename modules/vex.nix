@@ -61,10 +61,6 @@
         enable = lib.mkForce false;
         nixos.enable = lib.mkForce false;
       };
-      services.journald.extraConfig = ''
-        Storage=volatile
-        RuntimeMaxUse=32M
-      '';
       # Use chrony for time sync instead of systemd-timesyncd
       services.timesyncd.enable = false;
       services.chrony.enable = true;
@@ -74,7 +70,6 @@
       boot = {
         zswap.enable = config.swapDevices != [ ];
         initrd = {
-          systemd.enable = true;
           availableKernelModules = [
             "ata_piix"
             "uhci_hcd"

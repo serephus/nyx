@@ -19,6 +19,7 @@
     nixos = { lib, modulesPath, ... }: {
       imports = [ (modulesPath + "/installer/cd-dvd/installation-cd-minimal.nix") ];
 
+      system.stateVersion = lib.mkForce inputs.nixpkgs.lib.trivial.release;
       isoImage = {
         makeEfiBootable = true;
         makeUsbBootable = lib.mkForce false;

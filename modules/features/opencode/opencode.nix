@@ -80,7 +80,7 @@
               };
 
               # https://opencode.ai/docs/tui/#configure
-              tui.theme = "everforest";
+              cli.theme = "everforest";
 
               context = ''
                 # Environment
