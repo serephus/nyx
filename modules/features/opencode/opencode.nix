@@ -8,6 +8,7 @@
         includes = [
           (den.aspects.opencode-go-apikey user.userName)
           (den.aspects.deepseek-apikey user.userName)
+          (den.aspects.opencode-server-password user.userName)
         ];
 
         nixos = { user, ... }: {
