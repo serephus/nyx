@@ -103,7 +103,6 @@
 
           zswap.enable = config.swapDevices != [ ];
           initrd = {
-            systemd.enable = true;
             availableKernelModules = [
               "xhci_pci"
               "ahci"

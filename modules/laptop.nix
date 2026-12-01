@@ -79,7 +79,6 @@
 
           # hardware related configs
           initrd = {
-            systemd.enable = true;
             availableKernelModules = kernelModules;
             # We intentionally don't enable initrd SSH: with an ephemeral root
             # there are no pre-generated host keys, and these machines would

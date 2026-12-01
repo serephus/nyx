@@ -174,8 +174,6 @@ let
     {
       nixos = {
         imports = [ inputs.disko.nixosModules.disko ];
-        # FIDO2 enrollment/unlocking needs the systemd-based initrd
-        boot.initrd.systemd.enable = lib.mkIf fido2 true;
         disko.devices = {
           disk."${name}" = {
             type = "disk";

@@ -74,7 +74,6 @@
       boot = {
         zswap.enable = config.swapDevices != [ ];
         initrd = {
-          systemd.enable = true;
           availableKernelModules = [
             "ata_piix"
             "uhci_hcd"

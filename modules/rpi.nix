@@ -98,7 +98,6 @@ in
       boot = {
         zswap.enable = config.swapDevices != [ ];
         initrd = {
-          systemd.enable = true;
           # SD card root
           availableKernelModules = [
             "sdhci"
