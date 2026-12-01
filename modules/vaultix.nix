@@ -11,22 +11,52 @@
   # vaultix flake-level options
   imports = [ inputs.vaultix.flakeModules.default ];
 
-  # this make it easier to call renc
-  # nix run .#seal => nix run .#vaultix.app.<system>.renc
-  perSystem = { system, ... }: {
-    apps = {
-      seal = {
-        type = "app";
-        meta.description = "Shortcut to re-encrypt all vaultix secrets.";
-        program = inputs.self.vaultix.app.${system}.renc;
-      };
-      edit = {
-        type = "app";
-        meta.description = "Shortcut to edit the specified vaultix secret.";
-        program = inputs.self.vaultix.app.${system}.edit;
+  # Build vaultix with crate2nix instead of the upstream crane derivation,
+  # which compiles all dependencies in a single derivation.
+  perSystem =
+    { system, pkgs, ... }:
+    let
+      cargoNix =
+        pkgs.callPackage
+          (inputs.crate2nix.tools.${system}.generatedCargoNix {
+            name = "vaultix";
+            src = inputs.vaultix;
+          })
+          {
+            buildRustCrateForPkgs =
+              pkgs':
+              pkgs'.buildRustCrate.override {
+                defaultCrateOverrides = pkgs'.defaultCrateOverrides // {
+                  # loopdev-3 reads CARGO_PKG_RUST_VERSION in its build script and
+                  # passes it to bindgen's rust_target. Its Cargo.toml has no
+                  # rust-version, so crate2nix leaves the variable empty and
+                  # bindgen rejects it.
+                  loopdev-3 = attrs: {
+                    rust-version = "1.85";
+                    nativeBuildInputs = (attrs.nativeBuildInputs or [ ]) ++ [ pkgs'.rustPlatform.bindgenHook ];
+                  };
+                };
+              };
+          };
+    in
+    {
+      packages.vaultix = cargoNix.rootCrate.build;
+
+      # this make it easier to call renc
+      # nix run .#seal => nix run .#vaultix.app.<system>.renc
+      apps = {
+        seal = {
+          type = "app";
+          meta.description = "Shortcut to re-encrypt all vaultix secrets.";
+          program = inputs.self.vaultix.app.${system}.renc;
+        };
+        edit = {
+          type = "app";
+          meta.description = "Shortcut to edit the specified vaultix secret.";
+          program = inputs.self.vaultix.app.${system}.edit;
+        };
       };
     };
-  };
 
   # vaultix flake-level config: identities and node mappings
   flake.vaultix = {
@@ -52,8 +82,10 @@
 
   # parameterized vaultix aspect, takes the public key as parameter
   den.aspects.vaultix = key: {
-    nixos = {
+    nixos = { pkgs, ... }: {
       imports = [ inputs.vaultix.nixosModules.default ];
+      # Use our crate2nix build instead of the upstream crane package.
+      vaultix.package = inputs.self.packages.${pkgs.stdenv.hostPlatform.system}.vaultix;
       # vaultix requires userborn or sysusers
       # systemd.sysusers only spawn system users
       services.userborn.enable = true;
