@@ -803,11 +803,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796003808,
-        "narHash": "sha256-BxdEb+M+qmjtCUR1WgyGqNXHl0dLw74KDnhG5DOUbtA=",
+        "lastModified": 1796136809,
+        "narHash": "sha256-mq+gNMod242gDQ9mHftw/sjg1SmZ6ODNrr252BgUr80=",
         "owner": "serephus",
         "repo": "rustle",
-        "rev": "9c79c18725b76b0fc719ba8e4ad1858340aabaf7",
+        "rev": "cfc172e1d430041f4abe7e5c9551bf012cf48a77",
         "type": "github"
       },
       "original": {
