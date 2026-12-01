@@ -4,6 +4,13 @@ merge_queue:
   mode: serial
   max_parallel_checks: 1
 
+# Auto-queue every PR once it satisfies its queue conditions (including the
+# checks injected from the repo ruleset). This is the supported replacement for
+# the pull_request_rules queue action, which is a sunset feature and does not
+# reliably queue on CI completion.
+merge_protections_settings:
+  auto_merge_conditions: true
+
 queue_rules:
   - name: rebase-then-merge
     # Rebase the PR branch onto the latest main before merging.
