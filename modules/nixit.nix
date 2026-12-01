@@ -68,9 +68,9 @@
           {
             type = "required_status_checks";
             parameters = {
-              # The merge queue tests on top of the latest main and merges the
-              # original PR branch, so this would reject its merge.
-              strict_required_status_checks_policy = false;
+              # In-place checks rebase the PR branch before merging, so
+              # requiring up-to-date branches is compatible and keeps it honest.
+              strict_required_status_checks_policy = true;
               required_status_checks = [
                 { "context" = "linear-check"; }
                 { "context" = "Nix flake check ubuntu-latest"; }
