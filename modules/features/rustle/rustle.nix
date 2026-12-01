@@ -20,8 +20,10 @@
 
         services.rustle = {
           enable = true;
-          # Required by the module, but the effective value comes from rustleEnv.
-          chatId = config.vaultix.placeholder.rustleChannelId;
+          # Required by the module, but the effective value comes from
+          # rustleEnv. Use a valid dummy rather than the vaultix placeholder
+          # ("{{ <hash> }}"), whose spaces break the generated Environment=.
+          chatId = "0";
           botTokenFile = config.vaultix.secrets.rustleBotToken.path;
           proxy = "socks5://localhost:7890";
           limit = 20;

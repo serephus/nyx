@@ -43,8 +43,11 @@
           };
           telegram = {
             botTokenFile = config.vaultix.secrets.telegramBotToken.path;
-            # this is just a dummy value
-            chatId = config.vaultix.placeholder.telegramChatId;
+            # Dummy value: the real chat id comes from the EnvironmentFile
+            # below, which overrides Environment= at exec time. The vaultix
+            # placeholder ("{{ <hash> }}") contains spaces, which systemd
+            # rejects in Environment=.
+            chatId = "0";
           };
           nginx.enable = false;
         };
