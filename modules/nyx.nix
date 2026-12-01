@@ -80,10 +80,15 @@
     {
       includes = [ (den.aspects.laptop spec) ];
 
-      nixos = { lib, ... }: {
-        # the 7th-gen profile pulls in throttled, which exits immediately on this
-        # machine and leaves systemd restarting it in a loop.
-        services.throttled.enable = lib.mkForce false;
+      nixos = { ... }: {
+        # throttled talks to upower over D-Bus to watch AC/battery transitions.
+        # Without upower it fails to introspect the service and exits, leaving
+        # systemd restarting it in a loop (and never applying the MSR settings).
+        services.upower.enable = true;
+
+        # The 7th-gen profile pulls throttled in; keep it enabled so it applies
+        # the package power limits and thermal target on this machine.
+        services.throttled.enable = true;
       };
     };
 }
