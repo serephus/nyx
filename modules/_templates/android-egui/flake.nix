@@ -245,7 +245,7 @@
           export PATH=${
             lib.makeBinPath [
               sdk.androidsdk
-              pkgs.jdk17
+              jdk
               pkgs.opensc
             ]
           }:${sdk.androidsdk}/libexec/android-sdk/build-tools/${buildToolsVersion}:$PATH
@@ -476,8 +476,8 @@
                 echo "slotListIndex=$slot"
               } >"$config"
 
-              # apksigner instantiates SunPKCS11 through reflection, and JDK 17
-              # does not export that package to the unnamed module. Only the
+              # apksigner instantiates SunPKCS11 through reflection, and the
+              # JDK does not export that package to the unnamed module. Only the
               # launcher's JDK_JAVA_OPTIONS accepts module options (not
               # JAVA_TOOL_OPTIONS).
               export JDK_JAVA_OPTIONS="''${JDK_JAVA_OPTIONS:-} --add-exports jdk.crypto.cryptoki/sun.security.pkcs11=ALL-UNNAMED"
@@ -811,6 +811,10 @@
             sdk.androidsdk # adb, sdkmanager, aapt2, apksigner, ...
             jdk # keytool, for the signing keystore
             pkgs.pkg-config
+            # PKCS#11/YubiKey signing: pkcs11-tool, ykman, pcsc_scan.
+            pkgs.opensc
+            pkgs.yubico-piv-tool
+            pkgs.pcsc-tools
           ]
           # Only needed to run the app natively during development.
           ++ lib.optionals pkgs.stdenv.hostPlatform.isLinux [

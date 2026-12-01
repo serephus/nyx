@@ -131,16 +131,20 @@ same key. Override with `APP_KEYSTORE` / `APP_KEYSTORE_PASSWORD`.
 For a key that cannot be copied off the device, use a YubiKey (PIV slot 9c):
 
 ```console
-$ nix shell nixpkgs#yubikey-manager
-$ ykman piv keys generate --algorithm RSA2048 9c pubkey.pem
+$ ykman piv keys generate --pin-policy once --algorithm RSA2048 9c pubkey.pem
 $ ykman piv certificates generate --subject "CN=Template upload" 9c pubkey.pem
 
+$ nix run .#sign -- --list
 $ APP_PKCS11_PIN=123456 nix run .#sign -- ./template.apk
 ```
 
 `template-sign --help` lists the knobs (`APP_PKCS11_LIB`, `APP_PKCS11_SLOT`,
-`APP_PKCS11_ALIAS` for tokens with several keys). If the slot's touch policy is
-`always`, `apksigner` signs three times (v1, v2, v3), so expect a few touches.
+`APP_PKCS11_ALIAS` for tokens with several keys). Use PIN policy `once`, not
+`always`: Java's PKCS#11 provider cannot re-enter the PIN for every signature, so
+`apksigner` fails with `CKR_USER_NOT_LOGGED_IN`. The dev shell provides `ykman`,
+`pkcs11-tool` and `pcsc_scan`; on NixOS enable pcscd
+(`services.pcscd.enable = true`). If the slot's touch policy is `always`,
+`apksigner` signs three times (v1, v2, v3), so expect a few touches.
 
 Note that Google Play wants an **AAB**, not an APK, for new apps; this template
 produces APKs. Signing an AAB with the same key works (`jarsigner` + the same
