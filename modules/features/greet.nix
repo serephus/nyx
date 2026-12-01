@@ -1,7 +1,7 @@
 {
   den.aspects.greet.nixos = { pkgs, ... }: {
     services.greetd.enable = true;
-    programs.regreet = {
+    services.displayManager.regreet = {
       enable = true;
       # TODO: not working right now
       # let not set background for now
