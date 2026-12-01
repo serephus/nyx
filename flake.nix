@@ -98,7 +98,7 @@
         nixpkgs.follows = "nixpkgs";
       };
     };
-    nixpkgs.url = "github:nixos/nixpkgs/nixos-26.05";
+    nixpkgs.url = "github:nixos/nixpkgs/nixos-26.11";
     pre-commit-hooks = {
       url = "github:cachix/git-hooks.nix";
       inputs = {
