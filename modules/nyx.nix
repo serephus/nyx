@@ -15,6 +15,32 @@
             includeHome = true;
           })
           (den.aspects.preservation ephemeralRoot)
+          (den.aspects.niri {
+            outputs = [
+              {
+                output = {
+                  _args = [ "HDMI-A-1" ];
+                  mode = "2560x1440";
+                  scale = 1;
+                  position._props = {
+                    x = -2560;
+                    y = 0;
+                  };
+                };
+              }
+              {
+                output = {
+                  _args = [ "eDP-1" ];
+                  mode = "2560x1440";
+                  scale = 1.935483870967742;
+                  position._props = {
+                    x = 0;
+                    y = 0;
+                  };
+                };
+              }
+            ];
+          })
           den.aspects.xmmrpc
           den.aspects.thunderbolt
           den.aspects.hotspot
