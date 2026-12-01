@@ -165,7 +165,7 @@ let
         parts:
         lib.listToAttrs (
           lib.imap0 (
-            i: p: lib.nameValuePair p.name ({ priority = 100 + i; } // builtins.removeAttrs p [ "priority" ])
+            i: p: lib.nameValuePair p.name ({ priority = 100 + i; } // removeAttrs p [ "priority" ])
           ) parts
         );
 
