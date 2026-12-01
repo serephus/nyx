@@ -63,6 +63,13 @@
       };
       pr = {
         enforcement = "active";
+        bypass_actors = [
+          {
+            actor_id = 10562;
+            actor_type = "integration";
+            bypass_mode = "exempt";
+          }
+        ];
         conditions.ref_name.include = [ "~DEFAULT_BRANCH" ];
         rules = [
           {
@@ -73,6 +80,7 @@
               strict_required_status_checks_policy = true;
               required_status_checks = [
                 { "context" = "Nix flake check ubuntu-latest"; }
+                { "context" = "Mergify Merge Protections"; integration_id = 10562; }
               ];
             };
           }
