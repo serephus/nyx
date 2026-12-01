@@ -1,0 +1,18 @@
+queue_rules:
+  - name: rebase-then-merge
+    # Rebase the PR branch onto the latest main before merging.
+    update_method: rebase
+    # Merge with a merge commit to match the existing history (not a rebase merge).
+    merge_method: merge
+    batch_size: 1
+    # No requirements: every PR targeting main enters the queue.
+    queue_conditions:
+      - base=main
+
+pull_request_rules:
+  - name: Queue every pull request
+    conditions:
+      - base=main
+    actions:
+      queue:
+        name: rebase-then-merge
