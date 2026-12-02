@@ -32,6 +32,13 @@
           # fuzzel is already installed for the Mod+D launcher.
           menuSettings.finder = "fuzzel";
         };
+
+        # graphical-session.target starts its Wanted units in parallel with
+        # the compositor. Without this ordering clipcat can start before niri
+        # has created its Wayland socket and imported WAYLAND_DISPLAY, so it
+        # falls back to X11 and watches an empty clipboard. Ordering it after
+        # niri makes it inherit the Wayland environment.
+        systemd.user.services.clipcat.Unit.After = [ "niri.service" ];
       };
     };
   };
