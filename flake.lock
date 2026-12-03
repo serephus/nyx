@@ -803,11 +803,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796136809,
-        "narHash": "sha256-mq+gNMod242gDQ9mHftw/sjg1SmZ6ODNrr252BgUr80=",
+        "lastModified": 1796267488,
+        "narHash": "sha256-I1wU7/s4tUaz47n1VLHjcY9V+PSZqXDkU83cQyhiMxA=",
         "owner": "serephus",
         "repo": "rustle",
-        "rev": "cfc172e1d430041f4abe7e5c9551bf012cf48a77",
+        "rev": "975e6ad3ff608c6e0c42c18eb3d735bae6ec3c4f",
         "type": "github"
       },
       "original": {
@@ -850,11 +850,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796136725,
-        "narHash": "sha256-8RHWN7i3qIpReKa6qXwH4JIb6EMtxLtjxJ+c7qPwxEc=",
+        "lastModified": 1796280968,
+        "narHash": "sha256-2nVr3oTeikInEvInUdEAeeZoZ+upjeKVYr65700tPrA=",
         "owner": "serephus",
         "repo": "telagent",
-        "rev": "2d553d3561580fe6e255167082f1ebef17dadf05",
+        "rev": "70e2b08e8440df64abbfc1b2a51dcc4fdc34301a",
         "type": "github"
       },
       "original": {

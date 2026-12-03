@@ -114,6 +114,12 @@
                   and versions.
                 - Prefer declarative configuration changes over imperative ones.
                 - `/nix/store` is read-only; never try to modify it.
+                - Usually I'm working on this machine as well, and I may start several
+                  agents to build things, here is a general and vague rule you should
+                  follow before starting CPU/Memory heavy tasks/commands, measure
+                  free/available CPU/MEM, don't use more than 1/3 of currently idle
+                  CPU capacity or 1/3 of currently available memory. The real rule
+                  is: don't interfere my work.
               '';
             };
           };
