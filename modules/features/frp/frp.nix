@@ -49,7 +49,10 @@
   den.aspects.frps = { host, ... }: {
     includes = [ den.aspects.frp-secret ];
     nixos = { config, ... }: {
-      networking.firewall.allowedTCPPorts = builtins.genList (i: i + 7000) 1000;
+      networking.firewall.allowedTCPPorts = [
+        7000
+        7001
+      ];
       services.frp = {
         instances = {
           "${host.name}" = {
