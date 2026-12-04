@@ -58,6 +58,24 @@
                       expected-status = 204;
                     };
                   };
+                  # Telegram-only view of pqjc: the hy2 nodes are fast but hit
+                  # "too many open streams" under Telegram's concurrency.
+                  pqjc-tg = {
+                    type = "http";
+                    url = config.vaultix.placeholder.pqjcUrl;
+                    interval = 7200;
+                    path = "./pqjc-tg-nodes.yaml";
+                    override.additional-prefix = "[pqjc-tg] ";
+                    exclude-filter = "(?i)hy2";
+                    health-check = {
+                      enable = true;
+                      url = "https://web.telegram.org/";
+                      interval = 120;
+                      timeout = 5000;
+                      lazy = false;
+                      expected-status = 200;
+                    };
+                  };
                   kitty = {
                     type = "http";
                     url = config.vaultix.placeholder.kittyUrl;
@@ -137,17 +155,18 @@
                   }
                   {
                     name = "TELEGRAM";
-                    type = "fallback";
-                    use = [
-                      "pqjc"
-                      "kitty"
-                    ];
-                    url = "https://www.gstatic.com/generate_204";
+                    type = "url-test";
+                    # Telegram uses the hy2-free pqjc view only for now. Once
+                    # kitty's metadata nodes are filtered out, kitty can be
+                    # added back here as a fallback.
+                    use = [ "pqjc-tg" ];
+                    url = "https://web.telegram.org/";
                     interval = 180;
                     timeout = 5000;
+                    tolerance = 100;
                     lazy = false;
                     max-failed-times = 3;
-                    expected-status = 204;
+                    expected-status = 200;
                   }
                 ];
 
