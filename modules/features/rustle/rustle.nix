@@ -32,6 +32,23 @@
         systemd.services.rustle.serviceConfig.EnvironmentFile = [
           config.vaultix.templates.rustleEnv.path
         ];
+
+        # restart mihomo every morning at 07:55 local time
+        systemd.services.mihomo-restart = {
+          description = "Restart mihomo";
+          serviceConfig = {
+            Type = "oneshot";
+            ExecStart = "${config.systemd.package}/bin/systemctl --no-block restart mihomo.service";
+          };
+        };
+
+        systemd.timers.mihomo-restart = {
+          wantedBy = [ "timers.target" ];
+          timerConfig = {
+            OnCalendar = "*-*-* 07:55:00";
+            Unit = "mihomo-restart.service";
+          };
+        };
       };
   };
 }
