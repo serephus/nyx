@@ -6,7 +6,6 @@
     in
     {
       includes = [
-        (den.aspects.cloudflared "api.sereph.us" "http://localhost:${lib.toString ollamaPort}")
         (den.aspects.cloudflared "chat.sereph.us" "http://localhost:${lib.toString webuiPort}")
       ];
       nixos = { pkgs, ... }: {
