@@ -13,8 +13,8 @@
             let
               mihomoConfig = {
                 mixed-port = 7890;
-                allow-lan = true;
-                bind-address = "*";
+                allow-lan = false;
+                bind-address = "127.0.0.1";
                 ipv6 = true;
                 log-level = "info";
                 external-controller = "127.0.0.1:9090";
