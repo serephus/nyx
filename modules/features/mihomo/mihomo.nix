@@ -15,10 +15,23 @@
                 mixed-port = 7890;
                 allow-lan = false;
                 bind-address = "127.0.0.1";
-                ipv6 = true;
+                ipv6 = false;
                 log-level = "info";
                 external-controller = "127.0.0.1:9090";
                 mode = "rule";
+
+                dns = {
+                  enable = true;
+                  ipv6 = false;
+                  default-nameserver = [
+                    "223.5.5.5"
+                    "119.29.29.29"
+                  ];
+                  nameserver = [
+                    "https://223.5.5.5/dns-query"
+                    "https://1.12.12.12/dns-query"
+                  ];
+                };
 
                 geodata-mode = true;
                 geo-auto-update = true;
@@ -40,7 +53,7 @@
                       enable = true;
                       url = "https://www.gstatic.com/generate_204";
                       interval = 120;
-                      timeout = 3000;
+                      timeout = 5000;
                       lazy = false;
                       expected-status = 204;
                     };
@@ -55,7 +68,7 @@
                       enable = true;
                       url = "https://www.gstatic.com/generate_204";
                       interval = 120;
-                      timeout = 3000;
+                      timeout = 5000;
                       lazy = false;
                       expected-status = 204;
                     };
@@ -70,7 +83,7 @@
                       enable = true;
                       url = "https://www.gstatic.com/generate_204";
                       interval = 120;
-                      timeout = 3000;
+                      timeout = 5000;
                       lazy = false;
                       expected-status = 204;
                     };
@@ -84,6 +97,7 @@
                     proxies = [
                       "AUTO"
                       "FALLBACK"
+                      "TELEGRAM"
                       "DIRECT"
                     ];
                     use = [
@@ -98,12 +112,11 @@
                     use = [
                       "pqjc"
                       "kitty"
-                      "stt"
                     ];
                     url = "https://www.gstatic.com/generate_204";
-                    interval = 120;
-                    timeout = 3000;
-                    tolerance = 50;
+                    interval = 300;
+                    timeout = 5000;
+                    tolerance = 100;
                     lazy = false;
                     max-failed-times = 3;
                     expected-status = 204;
@@ -112,13 +125,26 @@
                     name = "FALLBACK";
                     type = "fallback";
                     use = [
-                      "kitty"
                       "pqjc"
-                      "stt"
+                      "kitty"
                     ];
                     url = "https://www.gstatic.com/generate_204";
-                    interval = 60;
-                    timeout = 3000;
+                    interval = 180;
+                    timeout = 5000;
+                    lazy = false;
+                    max-failed-times = 3;
+                    expected-status = 204;
+                  }
+                  {
+                    name = "TELEGRAM";
+                    type = "fallback";
+                    use = [
+                      "pqjc"
+                      "kitty"
+                    ];
+                    url = "https://www.gstatic.com/generate_204";
+                    interval = 180;
+                    timeout = 5000;
                     lazy = false;
                     max-failed-times = 3;
                     expected-status = 204;
@@ -126,7 +152,22 @@
                 ];
 
                 rules = [
+                  "DOMAIN,hif-dliq.deepseek.com,PROXY"
+                  "GEOSITE,telegram,TELEGRAM"
                   "GEOSITE,cn,DIRECT"
+                  # Telegram DCs are dialed as raw IPs, so domain rules never match.
+                  "IP-CIDR,91.105.192.0/23,TELEGRAM,no-resolve"
+                  "IP-CIDR,91.108.4.0/22,TELEGRAM,no-resolve"
+                  "IP-CIDR,91.108.8.0/22,TELEGRAM,no-resolve"
+                  "IP-CIDR,91.108.12.0/22,TELEGRAM,no-resolve"
+                  "IP-CIDR,91.108.16.0/22,TELEGRAM,no-resolve"
+                  "IP-CIDR,91.108.56.0/22,TELEGRAM,no-resolve"
+                  "IP-CIDR,95.161.76.100/32,TELEGRAM,no-resolve"
+                  "IP-CIDR,149.154.160.0/20,TELEGRAM,no-resolve"
+                  "IP-CIDR,185.76.151.0/24,TELEGRAM,no-resolve"
+                  "IP-CIDR6,2001:b28:f23d::/48,TELEGRAM,no-resolve"
+                  "IP-CIDR6,2001:b28:f23f::/48,TELEGRAM,no-resolve"
+                  "IP-CIDR6,2001:67c:4e8::/48,TELEGRAM,no-resolve"
                   "IP-CIDR,10.0.0.0/8,DIRECT"
                   "IP-CIDR,172.16.0.0/12,DIRECT"
                   "IP-CIDR,192.168.0.0/16,DIRECT"
