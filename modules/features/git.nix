@@ -53,6 +53,12 @@
               fetch.prune = true;
             };
           };
+
+          mergiraf = {
+            enable = true;
+            enableGitIntegration = true;
+          };
+
           # add git alias to fish
           fish.shellAbbrs = gitFishAbbrs;
 
