@@ -1,5 +1,37 @@
 {
   "nodes": {
+    "anastome": {
+      "inputs": {
+        "crate2nix": [
+          "crate2nix"
+        ],
+        "flake-utils": [
+          "flake-utils"
+        ],
+        "nixit": [
+          "nixit"
+        ],
+        "nixpkgs": [
+          "nixpkgs"
+        ],
+        "rust-overlay": [
+          "rust-overlay"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796592528,
+        "narHash": "sha256-eNy2wMyl7Rf29PxuZb4kiCdlFUrehjiPw+Uz2ziueuA=",
+        "owner": "serephus",
+        "repo": "anastome",
+        "rev": "3bb843848fc3049aaf1a657c01580eb2382a675b",
+        "type": "github"
+      },
+      "original": {
+        "owner": "serephus",
+        "repo": "anastome",
+        "type": "github"
+      }
+    },
     "argononed": {
       "flake": false,
       "locked": {
@@ -736,6 +768,7 @@
     },
     "root": {
       "inputs": {
+        "anastome": "anastome",
         "cachix": "cachix",
         "cocoon": "cocoon",
         "crate2nix": "crate2nix",
