@@ -11,6 +11,21 @@ permissions:
   contents: read
 
 jobs:
+  lock-duplicates:
+    # Advisory only: not a required status check, so it never blocks merge.
+    name: flake.lock duplicates (optional)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v7
+      - name: Check flake.lock for duplicate inputs
+        run: |
+          if grep -n '_2' flake.lock; then
+            echo "::error::flake.lock contains duplicate nodes (suffixed _2)"
+            exit 1
+          fi
+
   flake-check:
     # Keep the name stable: it is a required status check in modules/nixit.nix.
     name: Nix flake check ubuntu-latest
