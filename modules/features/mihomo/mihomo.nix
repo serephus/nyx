@@ -130,6 +130,7 @@
                     use = [
                       "pqjc"
                       "kitty"
+                      "stt"
                     ];
                     url = "https://www.gstatic.com/generate_204";
                     interval = 300;
@@ -145,6 +146,7 @@
                     use = [
                       "pqjc"
                       "kitty"
+                      "stt"
                     ];
                     url = "https://www.gstatic.com/generate_204";
                     interval = 180;
