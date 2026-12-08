@@ -665,11 +665,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796574570,
-        "narHash": "sha256-PNFiC87/rK5ZFP+pSFL1Tx0Q9VnN2ggSQY5PsaMgddQ=",
+        "lastModified": 1796718945,
+        "narHash": "sha256-h3iQLVtvBhpwSypO5CoxrdbLOglu0EZW6DtIm2oL5N4=",
         "owner": "serephus",
         "repo": "telagent",
-        "rev": "7108a1c5040fb9173cdcad67525705789991ddcc",
+        "rev": "e06b16e10bea5f809048a7198fe3855dfabd8411",
         "type": "github"
       },
       "original": {
