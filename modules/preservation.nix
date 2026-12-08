@@ -34,7 +34,10 @@
         preservation.preserveAt."/persist" = {
           users."${user.userName}" = {
             # my directory habits
-            files = [ ".bash_history" ];
+            files = [
+              ".bash_history"
+              ".python_history"
+            ];
             directories = [
               "dev"
               "res"
