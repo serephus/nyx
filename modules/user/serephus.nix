@@ -19,6 +19,7 @@
             ./id_ed25519_sk.pub
             ./id_ed25519_sk_yka.pub
           ];
+          extraGroups = [ "dialout" ];
         };
       };
       homeManager = {
