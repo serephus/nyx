@@ -32,7 +32,7 @@
           openFirewall = true;
           collector = {
             pollIntervalMs = 6000;
-            minPollIntervalMs = 3000;
+            minPollIntervalMs = 2000;
             maxPollIntervalMs = 16000;
 
             # Optional: daily maximum-lag report via a Telegram bot.

@@ -697,11 +697,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796012041,
-        "narHash": "sha256-uZ3Ki19hsDIpZEtORpU80iJdr/QjuAzMo4Cz30aBhMc=",
+        "lastModified": 1796783899,
+        "narHash": "sha256-pfIhHkqzlfdpB7b2rthsQ+4UFe6x8rh13UEGnwer6Ss=",
         "owner": "serephus",
         "repo": "truesight",
-        "rev": "45573c230e1e53d4d73112120b32f3e16a488b8e",
+        "rev": "7c79fff39effc7ce23f545a2545295d3947e23f1",
         "type": "github"
       },
       "original": {
