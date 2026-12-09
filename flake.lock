@@ -334,11 +334,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1795945750,
-        "narHash": "sha256-Oo+7m974nzOtHfip4tlQnukNp9ntAKuk75E4rc8vYow=",
+        "lastModified": 1796453820,
+        "narHash": "sha256-QGdEijoODusAXaLbKtcARYJWthmaxPCktBo2mp2VM6o=",
         "owner": "serephus",
         "repo": "komi",
-        "rev": "eb9048271298fd6214632be8baae1f37590c7ffb",
+        "rev": "f6d6277325b906fdb0bbe3dec1175526608e5ecb",
         "type": "github"
       },
       "original": {
