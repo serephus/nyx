@@ -147,8 +147,16 @@ $ APP_PKCS11_PIN=123456 nix run .#sign -- ./template.apk
 `apksigner` signs three times (v1, v2, v3), so expect a few touches.
 
 Note that Google Play wants an **AAB**, not an APK, for new apps; this template
-produces APKs. Signing an AAB with the same key works (`jarsigner` + the same
-PKCS#11 module), but producing the bundle needs a Gradle/bundletool step.
+produces APKs. `template-sign` accepts an AAB as well (it switches to `jarsigner`
+with the same keystore or PKCS#11 token, and drops any existing bundle signature
+first), so an AAB produced elsewhere can be signed with the same YubiKey:
+
+```console
+nix run .#sign -- --pkcs11 ./app-release.aab
+```
+
+Producing the bundle itself still needs a Gradle/AGP step; `cargo-apk` only
+builds APKs.
 
 ## Emulator
 
