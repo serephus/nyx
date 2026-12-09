@@ -25,9 +25,9 @@
       ];
     in
     {
-      githubRepositories.android = nixit.lib.githubRepository {
+      githubRepositories.template = nixit.lib.githubRepository {
         owner = "serephus";
-        name = "android";
+        name = "template";
 
         description = "Android app template: Kotlin, Jetpack Compose and Gradle";
         homepage = "homepage";
@@ -1023,7 +1023,7 @@
 
         devShells = {
           default = mkAndroidShell {
-            name = "android";
+            name = "template";
             composition = sdk;
             extraPackages = [
               pkgs.opensc
@@ -1034,7 +1034,7 @@
         }
         // lib.optionalAttrs pkgs.stdenv.hostPlatform.isx86_64 {
           emulator = mkAndroidShell {
-            name = "android-emulator";
+            name = "template-emulator";
             composition = emulatorSdk;
           };
         };

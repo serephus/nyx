@@ -23,9 +23,9 @@
       ];
     in
     {
-      githubRepositories.zig = nixit.lib.githubRepository {
+      githubRepositories.template = nixit.lib.githubRepository {
         owner = "serephus";
-        name = "zig";
+        name = "template";
 
         description = "description";
         homepage = "homepage";
@@ -103,7 +103,7 @@
       in
       {
         devShell = pkgs.mkShell {
-          name = "zig";
+          name = "template";
           buildInputs = [
             pkgs.zig
             pkgs.zls

@@ -23,9 +23,9 @@
       ];
     in
     {
-      githubRepositories.haskell = nixit.lib.githubRepository {
+      githubRepositories.template = nixit.lib.githubRepository {
         owner = "serephus";
-        name = "haskell";
+        name = "template";
 
         description = "description";
         homepage = "homepage";
@@ -105,7 +105,7 @@
         devShell =
           with pkgs;
           mkShell {
-            name = "haskell";
+            name = "template";
             buildInputs = [
               cabal-install
               ghc

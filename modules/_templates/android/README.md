@@ -179,7 +179,7 @@ GitHub Actions and Nix inputs weekly.
 ## Repository settings
 
 The flake also declares the GitHub repository itself through
-[nixit](https://github.com/serephus/nixit) (`githubRepositories.android`):
+[nixit](https://github.com/serephus/nixit) (`githubRepositories.template`):
 description, topics, visibility, merge/auto-merge policy, rulesets and Actions
 defaults. The `pr` ruleset requires a status check named `build`, which is why the
 CI job carries that exact name.

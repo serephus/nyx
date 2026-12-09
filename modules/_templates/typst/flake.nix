@@ -23,9 +23,9 @@
       ];
     in
     {
-      githubRepositories.typst = nixit.lib.githubRepository {
+      githubRepositories.template = nixit.lib.githubRepository {
         owner = "serephus";
-        name = "typst";
+        name = "template";
 
         description = "description";
         homepage = "homepage";
@@ -103,7 +103,7 @@
         devShell =
           with pkgs;
           mkShell {
-            name = "typst";
+            name = "template";
             buildInputs = [
               typst
               tinymist

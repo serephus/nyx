@@ -31,9 +31,9 @@
       ];
     in
     {
-      githubRepositories.android-egui = nixit.lib.githubRepository {
+      githubRepositories.template = nixit.lib.githubRepository {
         owner = "serephus";
-        name = "android-egui";
+        name = "template";
 
         description = "Android app template: Rust, egui and cargo-apk";
         homepage = "homepage";
@@ -873,7 +873,7 @@
         };
 
         devShell = pkgs.mkShell {
-          name = "android-egui";
+          name = "template";
 
           packages = [
             rust
@@ -920,7 +920,7 @@
             export PATH="${buildTools sdk}:$PATH"
             export ANDROID_AVD_HOME="$PWD/.android/avd"
 
-            echo "android-egui dev shell"
+            echo "template dev shell"
             echo "  rust:    $(rustc --version)"
             echo "  sdk:     $ANDROID_HOME"
             echo "  ndk:     $ANDROID_NDK_HOME"

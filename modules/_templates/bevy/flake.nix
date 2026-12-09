@@ -36,9 +36,9 @@
       ];
     in
     {
-      githubRepositories.bevy = nixit.lib.githubRepository {
+      githubRepositories.template = nixit.lib.githubRepository {
         owner = "serephus";
-        name = "bevy";
+        name = "template";
 
         description = "description";
         homepage = "homepage";
@@ -153,7 +153,7 @@
           ++ (pkgs.lib.optionals pkgs.stdenv.hostPlatform.isDarwin darwinDeps);
 
         cargoNix = pkgs.callPackage (crate2nix.tools.${system}.generatedCargoNix {
-          name = "bevy-app";
+          name = "template";
           src = ./.;
         }) {
           buildRustCrateForPkgs = pkgs': pkgs'.buildRustCrate.override {
@@ -169,7 +169,7 @@
       {
         packages.default = cargoNix.rootCrate.build;
         devShell = pkgs.mkShell rec {
-          name = "bevy";
+          name = "template";
           nativeBuildInputs = nativeDeps ++ linker;
           buildInputs = [ rust ] ++ deps;
           # xkbcommon use dlopen to load, so we need this envvar in dev shell

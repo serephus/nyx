@@ -23,9 +23,9 @@
       ];
     in
     {
-      githubRepositories.python = nixit.lib.githubRepository {
+      githubRepositories.template = nixit.lib.githubRepository {
         owner = "serephus";
-        name = "python";
+        name = "template";
 
         description = "description";
         homepage = "homepage";
@@ -106,7 +106,7 @@
       in
       {
         devShell = pkgs.mkShell {
-          name = "python";
+          name = "template";
           buildInputs = [
             # do we need both python available to mix uv & nix
             python

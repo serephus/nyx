@@ -28,9 +28,9 @@
       ];
     in
     {
-      githubRepositories.lean = nixit.lib.githubRepository {
+      githubRepositories.template = nixit.lib.githubRepository {
         owner = "serephus";
-        name = "lean";
+        name = "template";
 
         description = "description";
         homepage = "homepage";
@@ -112,7 +112,7 @@
       in
       {
         devShell = pkgs.mkShell {
-          name = "lean";
+          name = "template";
           buildInputs = [
             pkgs.lean.lean-all
           ];
