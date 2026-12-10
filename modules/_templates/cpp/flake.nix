@@ -23,9 +23,9 @@
       ];
     in
     {
-      githubRepositories.cpp = nixit.lib.githubRepository {
+      githubRepositories.template = nixit.lib.githubRepository {
         owner = "serephus";
-        name = "cpp";
+        name = "template";
 
         description = "description";
         homepage = "homepage";
@@ -107,7 +107,7 @@
         devShell =
           with pkgs;
           mkShell {
-            name = "cpp";
+            name = "template";
             buildInputs = [
               cmake
               clang-tools

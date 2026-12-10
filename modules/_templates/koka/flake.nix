@@ -23,9 +23,9 @@
       ];
     in
     {
-      githubRepositories.koka = nixit.lib.githubRepository {
+      githubRepositories.template = nixit.lib.githubRepository {
         owner = "serephus";
-        name = "koka";
+        name = "template";
 
         description = "description";
         homepage = "homepage";
@@ -103,7 +103,7 @@
       in
       {
         devShell = pkgs.mkShell {
-          name = "koka";
+          name = "template";
           buildInputs = [
             pkgs.koka
           ];

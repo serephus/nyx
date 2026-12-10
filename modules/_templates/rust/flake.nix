@@ -36,9 +36,9 @@
       ];
     in
     {
-      githubRepositories.rust = nixit.lib.githubRepository {
+      githubRepositories.template = nixit.lib.githubRepository {
         owner = "serephus";
-        name = "rust";
+        name = "template";
 
         description = "description";
         homepage = "homepage";
@@ -126,7 +126,7 @@
           ];
         };
         cargoNix = crate2nix.tools.${system}.appliedCargoNix {
-          name = "rust";
+          name = "template";
           src = ./.;
         };
       in
@@ -136,7 +136,7 @@
         devShell =
           with pkgs;
           mkShell {
-            name = "rust";
+            name = "template";
             buildInputs = [ rust ];
           };
       }

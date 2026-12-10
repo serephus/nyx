@@ -23,9 +23,9 @@
       ];
     in
     {
-      githubRepositories.idris2 = nixit.lib.githubRepository {
+      githubRepositories.template = nixit.lib.githubRepository {
         owner = "serephus";
-        name = "idris2";
+        name = "template";
 
         description = "description";
         homepage = "homepage";
@@ -106,7 +106,7 @@
         devShell =
           with pkgs;
           mkShell {
-            name = "idris2";
+            name = "template";
             buildInputs = [
               idris2
               idris2Packages.idris2Lsp
