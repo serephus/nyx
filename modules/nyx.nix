@@ -60,6 +60,7 @@
 
           # ai related stuff
           den.aspects.pi-coding-agent
+          den.aspects.merry
           (den.aspects.telagent ./features/telagent/telagent-bot-token-nyx.age)
           (den.aspects.opencode { })
         ];

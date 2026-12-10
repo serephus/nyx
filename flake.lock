@@ -19,11 +19,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796608066,
-        "narHash": "sha256-zxo/3o9PfbMezVW4qc4eiNG1WFMWWUi1wt7MZIGi+k0=",
+        "lastModified": 1796905499,
+        "narHash": "sha256-HM8vMvzEgtt6MRWxklb3T4ufXJFBuxgXeSHPvYbJ7Hg=",
         "owner": "serephus",
         "repo": "anastome",
-        "rev": "78e79b1a37c66297b2c24ed1b797bd374dc9236d",
+        "rev": "c42a1dbd9a66e6f6e75905b4c2e62d7707974993",
         "type": "github"
       },
       "original": {
@@ -396,6 +396,26 @@
         "type": "github"
       }
     },
+    "merry": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796701570,
+        "narHash": "sha256-jN4R7kCPUqpZA7NHltTyF6GIqDbMY0sVBIAv6bt7tb4=",
+        "owner": "locez",
+        "repo": "merry",
+        "rev": "3d5780c58f94baae7c8683cb275c153adbed6cb2",
+        "type": "github"
+      },
+      "original": {
+        "owner": "locez",
+        "repo": "merry",
+        "type": "github"
+      }
+    },
     "nix-test-runner": {
       "flake": false,
       "locked": {
@@ -600,6 +620,7 @@
         "import-tree": "import-tree",
         "komi": "komi",
         "lanzaboote": "lanzaboote",
+        "merry": "merry",
         "nixit": "nixit",
         "nixos-hardware": "nixos-hardware",
         "nixos-raspberrypi": "nixos-raspberrypi",
