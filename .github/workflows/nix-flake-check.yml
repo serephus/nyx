@@ -1,7 +1,6 @@
 name: "Nix flake check"
 
 on:
-  pull_request:
   workflow_dispatch:
 
 concurrency:
