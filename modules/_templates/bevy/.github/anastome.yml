@@ -14,6 +14,7 @@ ci:
   required_checks:
     - ubuntu-latest-x86_64-unknown-linux-gnu-nightly
     - ubuntu-latest-x86_64-unknown-linux-gnu-stable
+    - cargo-deny
   timeout: 1h
 
 limits:
