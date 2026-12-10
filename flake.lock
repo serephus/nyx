@@ -19,11 +19,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796912403,
-        "narHash": "sha256-6Gbdqzr4n7r+VoxGu1sT50ZxueMRYdQixUdAbuJ7vkI=",
+        "lastModified": 1796918803,
+        "narHash": "sha256-lmdTeehKh0IJ0fPcsrGMPuYpQdP9Co8dYqo2/OO6pZ0=",
         "owner": "serephus",
         "repo": "anastome",
-        "rev": "c31e42cace5bb2027337f7487aecd49d9de7cb45",
+        "rev": "3ef9a6cd615bbb0900013b55a87180e4dd2f490e",
         "type": "github"
       },
       "original": {
