@@ -10,9 +10,10 @@ committer:
   email: anastome@users.noreply.github.com
 
 ci:
-  workflows: [nix-flake-check.yml]
-  required_checks:
-    - Nix flake check ubuntu-latest
+  workflows:
+    - file: nix-flake-check.yml
+      required_checks:
+        - Nix flake check ubuntu-latest
   timeout: 3h
 
 limits:
