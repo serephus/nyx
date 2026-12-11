@@ -17,6 +17,7 @@
     { system, pkgs, ... }:
     let
       rustPkgs = pkgs.extend inputs.rust-overlay.overlays.default;
+      rustBuild = rustPkgs.rust-bin.stable.latest.minimal;
       toolchain = rustPkgs.rust-bin.fromRustupToolchainFile "${inputs.lanzaboote}/rust/uefi/rust-toolchain.toml";
 
       uefiTarget = "${pkgs.stdenv.hostPlatform.qemuArch}-unknown-uefi";
@@ -78,7 +79,14 @@
       toolNix = pkgs.callPackage (inputs.crate2nix.tools.${system}.generatedCargoNix {
         name = "lanzaboote-tool";
         src = "${inputs.lanzaboote}/rust/tool";
-      }) { inherit buildRustCrateForPkgs; };
+      }) {
+        buildRustCrateForPkgs =
+          p:
+          p.buildRustCrate.override {
+            rustc = rustBuild;
+            cargo = rustBuild;
+          };
+      };
     in
     {
       packages.lanzaboote = (toolNix.workspaceMembers."lzbt-systemd".build).overrideAttrs (old: {

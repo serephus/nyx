@@ -10,6 +10,9 @@
   perSystem =
     { system, pkgs, ... }:
     let
+      rustPkgs = pkgs.extend inputs.rust-overlay.overlays.default;
+      rustBuild = rustPkgs.rust-bin.stable.latest.minimal;
+
       cargoNix =
         pkgs.callPackage
           (inputs.crate2nix.tools.${system}.generatedCargoNix {
@@ -20,6 +23,8 @@
             buildRustCrateForPkgs =
               pkgs':
               pkgs'.buildRustCrate.override {
+                rustc = rustBuild;
+                cargo = rustBuild;
                 defaultCrateOverrides = pkgs'.defaultCrateOverrides // {
                   onig_sys = attrs: {
                     nativeBuildInputs = (attrs.nativeBuildInputs or [ ]) ++ [ pkgs'.pkg-config ];

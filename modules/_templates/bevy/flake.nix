@@ -143,11 +143,14 @@
           (pkgs.lib.optionals pkgs.stdenv.hostPlatform.isLinux linuxDeps)
           ++ (pkgs.lib.optionals pkgs.stdenv.hostPlatform.isDarwin darwinDeps);
 
+        rustBuild = pkgs.rust-bin.stable.latest.minimal;
         cargoNix = pkgs.callPackage (crate2nix.tools.${system}.generatedCargoNix {
           name = "template";
           src = ./.;
         }) {
           buildRustCrateForPkgs = pkgs': pkgs'.buildRustCrate.override {
+            rustc = rustBuild;
+            cargo = rustBuild;
             defaultCrateOverrides = pkgs'.defaultCrateOverrides // {
               wayland-sys = attrs: {
                 nativeBuildInputs = (attrs.nativeBuildInputs or [ ]) ++ [ pkgs'.pkg-config ];
