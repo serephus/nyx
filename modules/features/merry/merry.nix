@@ -74,6 +74,9 @@
             baseUrl = "https://opencode.ai/inference/go/openai/v1";
             protocol = "chat_completions";
             apiKeyFile = osConfig.vaultix.secrets."merry-opencode-go-apikey-${user.userName}".path;
+            # OpenCode inference rejects requests without this routing header.
+            # Upstream now supports it natively, so no local patch is needed.
+            headers.x-opencode-session = "\${session_id}";
           };
         };
       };

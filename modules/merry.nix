@@ -1,5 +1,4 @@
-{ inputs, ... }:
-{
+{ inputs, ... }: {
   flake-file.inputs.merry = {
     url = "github:locez/merry";
     inputs.nixpkgs.follows = "nixpkgs";
@@ -11,20 +10,11 @@
   perSystem =
     { system, pkgs, ... }:
     let
-      # Upstream rejects the OpenCode Go session header, but opencode.ai
-      # requires it. Keep the input on upstream and carry the header support as
-      # a local patch.
-      src = pkgs.applyPatches {
-        name = "merry-opencode-session-header";
-        src = inputs.merry;
-        patches = [ ./_patches/merry/opencode-session-header.patch ];
-      };
-
       cargoNix =
         pkgs.callPackage
           (inputs.crate2nix.tools.${system}.generatedCargoNix {
             name = "merry";
-            inherit src;
+            src = inputs.merry;
           })
           {
             buildRustCrateForPkgs =
