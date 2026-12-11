@@ -16,6 +16,9 @@
   perSystem =
     { system, pkgs, ... }:
     let
+      rustPkgs = pkgs.extend inputs.rust-overlay.overlays.default;
+      rustBuild = rustPkgs.rust-bin.stable.latest.minimal;
+
       cargoNix =
         pkgs.callPackage
           (inputs.crate2nix.tools.${system}.generatedCargoNix {
@@ -26,6 +29,8 @@
             buildRustCrateForPkgs =
               pkgs':
               pkgs'.buildRustCrate.override {
+                rustc = rustBuild;
+                cargo = rustBuild;
                 defaultCrateOverrides = pkgs'.defaultCrateOverrides // {
                   # loopdev-3 reads CARGO_PKG_RUST_VERSION in its build script and
                   # passes it to bindgen's rust_target. Its Cargo.toml has no
