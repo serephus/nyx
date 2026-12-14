@@ -48,6 +48,148 @@
 
             opencode-package =
               if useBaselineBun then pkgs.opencode.override { bun = bun-baseline; } else pkgs.opencode;
+
+            # One personal OpenCode API key serves both endpoints: Go requests
+            # draw from the subscription allowance, Console requests fall back
+            # to the workspace balance at list price.
+            opencodeApiKey = "{file:${osConfig.vaultix.secrets."opencode-go-apikey-${user.userName}".path}}";
+            deepseekApiKey = "{file:${osConfig.vaultix.secrets."deepseek-apikey-${user.userName}".path}}";
+
+            # OpenCode V2 has no model whitelist, so every catalog model that
+            # should not appear in /models is disabled explicitly. Models added
+            # to the catalog later are not listed here and will show up until
+            # they are added to the matching hidden list.
+            curatedConsoleModels = [
+              "claude-opus-5-5"
+              "claude-sonnet-5-5"
+              "gemini-4-neon"
+              "gpt-6.1-sol"
+              "gpt-6.3-astra"
+              "grok-4.7"
+              "kimi-k3"
+              "mistral-large-4"
+              "qwen3.8-max"
+            ];
+            hiddenConsoleModels = [
+              "amazon-ergo-1.0"
+              "big-pickle"
+              "claude-fable-5"
+              "claude-fable-5-1"
+              "claude-fable-5-2"
+              "claude-haiku-4-5"
+              "claude-haiku-5-5"
+              "claude-opus-4-5"
+              "claude-opus-4-6"
+              "claude-opus-4-7"
+              "claude-opus-4-8"
+              "claude-opus-5"
+              "claude-sonnet-4-6"
+              "claude-sonnet-5"
+              "deepseek-v4-pro"
+              "deepseek-v4.1-flash"
+              "deepseek-v4.1-flash-free"
+              "deepseek-v4.1-flash-ultra-fast"
+              "flint-v1.1-free"
+              "gemini-3.5-flash"
+              "gemini-3.5-flash-lite"
+              "gemini-3.6-flash"
+              "gemini-3.7-flash"
+              "gemini-3.8-flash"
+              "gemini-4-argon"
+              "gemini-4-carbon"
+              "gemini-4-hydrogen"
+              "glm-5.3"
+              "glm-5.3-flash"
+              "gpt-5"
+              "gpt-5-codex"
+              "gpt-5-nano"
+              "gpt-5.1"
+              "gpt-5.1-codex"
+              "gpt-5.1-codex-max"
+              "gpt-5.1-codex-mini"
+              "gpt-5.2"
+              "gpt-5.2-codex"
+              "gpt-5.3-codex"
+              "gpt-5.3-codex-spark"
+              "gpt-5.4"
+              "gpt-5.4-mini"
+              "gpt-5.4-nano"
+              "gpt-5.4-pro"
+              "gpt-5.5"
+              "gpt-5.5-pro"
+              "gpt-5.6-luna"
+              "gpt-5.6-sol"
+              "gpt-5.6-terra"
+              "gpt-6-astra"
+              "gpt-6-luna"
+              "gpt-6-sol"
+              "gpt-6.2-astra"
+              "gpt-6.2-sol"
+              "grok-4.5"
+              "grok-4.6"
+              "grok-build-0.1"
+              "hy4-flash-free"
+              "iceman-free"
+              "kimi-k3.1-pro"
+              "mimo-v2.6-flash-free"
+              "minimax-m2.5"
+              "minimax-m2.7"
+              "minimax-m3"
+              "muse-ember-1.0"
+              "muse-ember-1.1-free"
+              "muse-spark-1.2"
+              "muse-spark-1.3"
+              "muse-wonder-1.0"
+              "nemotron-3.5-lightning-free"
+              "nemotron-3.5-super-vl-free"
+              "qwen3.5-plus"
+              "qwen3.6-plus"
+              "qwen3.8-flash"
+              "qwen3.8-omni-flash"
+              "subq-savant-1.4-free"
+              "tidepool-alpha-free"
+            ];
+            curatedGoModels = [
+              "claude-haiku-5-5"
+              "deepseek-v4.1-flash"
+              "gemini-4-argon"
+              "glm-5.4"
+              "gpt-6-luna"
+              "grok-4.7"
+              "kimi-k3.1-pro"
+              "minimax-m4"
+              "qwen4-max"
+            ];
+            hiddenGoModels = [
+              "beam-contributor"
+              "deepseek-v4-pro"
+              "glm-5.3"
+              "glm-5.3-flash"
+              "gpt-5.6-luna"
+              "hy4"
+              "hy4-flash"
+              "iceman-contributor-free"
+              "kimi-k3"
+              "longcat-2.5"
+              "mimo-v2.6-flash"
+              "mimo-v2.6-pro"
+              "minimax-m3"
+              "minimax-m3.1-flash"
+              "muse-ember-1.1-free"
+              "muse-spark-1.2-contributor"
+              "muse-spark-1.3-contributor"
+              "qwen3.7-plus"
+              "qwen3.8-flash"
+              "qwen3.8-max"
+              "step-5"
+              "subq-savant-1.4-free"
+            ];
+            modelEntries =
+              curated: hidden:
+              lib.genAttrs curated (_: { })
+              // lib.genAttrs hidden (_: {
+                disabled = true;
+              });
           in
           {
             programs.opencode = {
@@ -58,23 +200,68 @@
               # https://opencode.ai/docs/config/
               settings = {
                 shell = "bash";
-                autoupdate = false;
+                update = "disable";
                 model = "opencode-go/deepseek-v4.1-flash";
 
                 # https://opencode.ai/docs/providers/
-                provider = {
+                providers = {
+                  # Pay-as-you-go Console endpoint (opencode/<model>). Use for
+                  # models the Go plan excludes; billed from workspace balance.
+                  opencode = {
+                    settings.apiKey = opencodeApiKey;
+
+                    # Common frontier models; everything else is disabled.
+                    models = modelEntries curatedConsoleModels hiddenConsoleModels;
+                  };
+
+                  # Go subscription endpoint (opencode-go/<model>). Bills the
+                  # monthly Go allowance instead of the workspace balance.
                   "opencode-go" = {
-                    options = {
-                      apiKey = "{file:${osConfig.vaultix.secrets."opencode-go-apikey-${user.userName}".path}}";
-                    };
+                    settings.apiKey = opencodeApiKey;
+
+                    models = modelEntries curatedGoModels hiddenGoModels;
                   };
 
                   deepseek = {
-                    options = {
-                      apiKey = "{file:${osConfig.vaultix.secrets."deepseek-apikey-${user.userName}".path}}";
-                    };
+                    settings.apiKey = deepseekApiKey;
                   };
                 };
+
+                # Keep /models and /connect to the endpoints above. The last
+                # matching statement wins, so broad denies come first. Model
+                # visibility comes from the curated/hidden lists above.
+                policies = [
+                  {
+                    action = "provider.use";
+                    resource = "*";
+                    effect = "deny";
+                  }
+                  {
+                    action = "provider.use";
+                    resource = "opencode";
+                    effect = "allow";
+                  }
+                  {
+                    action = "provider.use";
+                    resource = "opencode-go";
+                    effect = "allow";
+                  }
+                  {
+                    action = "provider.use";
+                    resource = "deepseek";
+                    effect = "allow";
+                  }
+                  {
+                    action = "integration.connect";
+                    resource = "*";
+                    effect = "deny";
+                  }
+                  {
+                    action = "integration.connect";
+                    resource = "opencode";
+                    effect = "allow";
+                  }
+                ];
 
                 # LSP is disabled when omitted, so keep this enabled explicitly.
                 lsp = true;
