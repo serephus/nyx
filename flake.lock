@@ -144,11 +144,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796401889,
-        "narHash": "sha256-wngfgI1r2V5zIbmtLZWqxvGHBFxzH2KzaNwJ8FNMc5k=",
+        "lastModified": 1797133947,
+        "narHash": "sha256-YNmhP1RY4a/yuAgEcYzlfYMGqiU9mgpnUh9+jaiv+Cs=",
         "owner": "nix-community",
         "repo": "crate2nix",
-        "rev": "f61216b6f48dcc846bf56248ab67ca3f08efcdb7",
+        "rev": "c405b173c0156b8b1d864c10b0ae96c1791c1a2a",
         "type": "github"
       },
       "original": {
