@@ -36,7 +36,7 @@
             "Noto Sans CJK KR"
           ];
           monospace = [
-            "Noto Mono"
+            "Noto Sans Mono"
             # "Sarasa Term SC"
             # "Sarasa Term TC"
             # "Sarasa Term J"
