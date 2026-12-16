@@ -203,6 +203,10 @@
                 update = "disable";
                 model = "opencode-go/deepseek-v4.1-flash";
 
+                # Local plugin providing a tool to fork the current session into
+                # independently prompted child sessions.
+                plugins = [ "${./fork-plugin}" ];
+
                 # https://opencode.ai/docs/providers/
                 providers = {
                   # Pay-as-you-go Console endpoint (opencode/<model>). Use for
