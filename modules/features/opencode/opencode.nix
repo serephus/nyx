@@ -312,6 +312,13 @@
                   CPU capacity or 1/3 of currently available memory. The real rule
                   is: don't interfere my work.
 
+                ## Rust
+
+                - Prefer using a public crate (from crates.io) over writing the
+                  functionality from scratch when possible.
+                - Always run `cargo check`, `cargo clippy`, and `cargo test`
+                  before committing.
+
                 ## Git commits
 
                 - Always format commit messages as `<category>: <short description>`
