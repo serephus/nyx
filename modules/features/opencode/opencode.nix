@@ -311,6 +311,11 @@
                   free/available CPU/MEM, don't use more than 1/3 of currently idle
                   CPU capacity or 1/3 of currently available memory. The real rule
                   is: don't interfere my work.
+
+                ## Git commits
+
+                - Always format commit messages as `<category>: <short description>`
+                  (for example, `kernel: restrict sysrq to safe recovery keys`).
               '';
             };
           };
