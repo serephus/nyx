@@ -298,6 +298,10 @@
                   manually exporting paths.
                 - Add missing dependencies to `flake.nix` or the dev shell instead
                   of installing them imperatively.
+                - There are several flake templates in my NixOS config repo at
+                  https://github.com/serephus/nyx(or flake registry `nyx`, or usually
+                  ~/dev/nyx locally), you can utilize them to create new project
+                  when needed.
 
                 ## General
 
@@ -309,20 +313,26 @@
                   agents to build things, here is a general and vague rule you should
                   follow before starting CPU/Memory heavy tasks/commands, measure
                   free/available CPU/MEM, don't use more than 1/3 of currently idle
-                  CPU capacity or 1/3 of currently available memory. The real rule
-                  is: don't interfere my work.
+                  CPU capacity or 1/3 of currently available memory. Use your minimal
+                  requirement if 1/3 is not enough. The real rule is: don't interfere
+                  my work.
 
                 ## Rust
 
                 - Prefer using a public crate (from crates.io) over writing the
-                  functionality from scratch when possible.
+                  functionality from scratch when possible. I have several personal
+                  preference: redb over sqlite, palc over clap, toml over json/yaml/...
                 - Always run `cargo check`, `cargo clippy`, and `cargo test`
                   before committing.
 
-                ## Git commits
+                ## Git
 
+                - Always commit your work.
+                - Commits should be self-contained and atomic.
                 - Always format commit messages as `<category>: <short description>`
                   (for example, `kernel: restrict sysrq to safe recovery keys`).
+                - Don't push or create PR unless explicit told so, use gh over https
+                  for both push, PR creation or anything github operations.
               '';
             };
           };
