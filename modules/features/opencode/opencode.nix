@@ -277,46 +277,7 @@
                 mode = "system";
               };
 
-              context = ''
-                # Environment
-
-                This machine runs NixOS. Packages and tools are managed by Nix, not
-                installed imperatively.
-
-                ## Running commands
-
-                - Do not search `/nix/store`, `/run/current-system`, or other Nix
-                  paths for binaries, and do not invoke store paths directly.
-                - If a command is not on `PATH`, run it through Nix instead:
-                  - `nix run nixpkgs#<package> -- <args>`
-                  - `nix shell nixpkgs#<package> -c <command>`
-                - For this repository, prefer its flake outputs:
-                  - `nix develop` for the development shell
-                  - `nix run .#<app>` for project apps
-                  - `nix build .#<package>` to build packages
-                - If the project has `.envrc`, use `direnv allow` instead of
-                  manually exporting paths.
-                - Add missing dependencies to `flake.nix` or the dev shell instead
-                  of installing them imperatively.
-
-                ## General
-
-                - Use `nix search nixpkgs <term>` or `nix eval` to find packages
-                  and versions.
-                - Prefer declarative configuration changes over imperative ones.
-                - `/nix/store` is read-only; never try to modify it.
-                - Usually I'm working on this machine as well, and I may start several
-                  agents to build things, here is a general and vague rule you should
-                  follow before starting CPU/Memory heavy tasks/commands, measure
-                  free/available CPU/MEM, don't use more than 1/3 of currently idle
-                  CPU capacity or 1/3 of currently available memory. The real rule
-                  is: don't interfere my work.
-
-                ## Git commits
-
-                - Always format commit messages as `<category>: <short description>`
-                  (for example, `kernel: restrict sysrq to safe recovery keys`).
-              '';
+              context = builtins.readFile ./context.md;
             };
           };
       };
