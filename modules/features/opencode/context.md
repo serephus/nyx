@@ -14,16 +14,11 @@ imperatively.
   - `nix develop` for the development shell
   - `nix run .#<app>` for project apps
   - `nix build .#<package>` to build packages
-- If the project has `.envrc`, use `direnv allow` instead of manually exporting
-  paths.
 - Add missing dependencies to `flake.nix` or the dev shell instead of installing
   them imperatively.
 - There are several flake templates in my NixOS config repo at
   https://github.com/serephus/nyx(or flake registry `nyx`, or usually ~/dev/nyx
   locally), you can utilize them to create new project when needed.
-
-## General
-
 - Use `nix search nixpkgs <term>` or `nix eval` to find packages and versions.
 - Prefer declarative configuration changes over imperative ones.
 - `/nix/store` is read-only; never try to modify it.
@@ -49,3 +44,10 @@ imperatively.
   example, `kernel: restrict sysrq to safe recovery keys`).
 - Don't push or create PR unless explicit told so, use gh over https for both
   push, PR creation or anything github operations.
+
+## General
+
+- Minimize thinking tokens. Reason only as much as necessary. Do not loop,
+  re-evaluate correct ideas, or generate long theoretical discussions. Prefer
+  action and verification over endless deliberation. Be concise in both thinking
+  and final response.
