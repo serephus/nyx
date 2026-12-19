@@ -38,10 +38,10 @@ imperatively.
 
 ## Git
 
-- Always commit your work.
+- Always commit your work, switch to a new branch if currently on main.
 - Commits should be self-contained and atomic.
 - Always format commit messages as `<category>: <short description>` (for
-  example, `kernel: restrict sysrq to safe recovery keys`).
+  example, `opencode: reformat global context markdown`).
 - Don't push or create PR unless explicit told so, use gh over https for both
   push, PR creation or anything github operations.
 
