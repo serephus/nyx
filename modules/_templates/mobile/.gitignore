@@ -1,0 +1,30 @@
+# Nix
+/.direnv
+/result
+
+# Rust
+/target
+
+# Gradle / Android
+/android/.gradle/
+/android/build/
+/android/app/build/
+/android/.kotlin/
+/android/local.properties
+/android/captures/
+/android/.cxx/
+/android/app/src/main/jniLibs/
+/android/keystore.properties
+*.jks
+*.keystore
+
+# Build outputs / emulator files
+*.apk
+*.aab
+*.idsig
+/.android
+
+# IDE
+.idea/
+*.iml
+.DS_Store

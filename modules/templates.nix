@@ -9,6 +9,10 @@
         path = ./_templates/android-egui;
         description = "Android template with Rust, egui and cargo-apk";
       };
+      mobile = {
+        path = ./_templates/mobile;
+        description = "Android template with Rust, Bevy and Gradle";
+      };
       rust = {
         path = ./_templates/rust;
         description = "Rust template";

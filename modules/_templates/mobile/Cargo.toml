@@ -1,0 +1,38 @@
+[package]
+name = "template"
+version = "0.1.0"
+edition = "2024"
+publish = false
+description = "Android app template: Rust, Bevy and Gradle (GameActivity)"
+license = "GLWTPL"
+
+[lib]
+name = "template"
+crate-type = ["cdylib", "rlib"]
+
+[[bin]]
+name = "template"
+path = "src/main.rs"
+doc = false
+
+[dependencies]
+# `2d` brings the 2D renderer, sprites, text, winit/window + desktop backends.
+# `audio`/`wav` enable bevy_audio with WAV assets.
+# `android-game-activity` selects the GameActivity backend on Android
+# (pairs with android/app/src/main/kotlin/.../MainActivity.kt).
+bevy = { version = "0.20.1", default-features = false, features = [
+  "2d",
+  "audio",
+  "wav",
+  "android-game-activity",
+] }
+
+[profile.dev]
+opt-level = 0
+debug = 1
+
+[profile.release]
+opt-level = 2
+lto = "thin"
+codegen-units = 16
+strip = "debuginfo"
