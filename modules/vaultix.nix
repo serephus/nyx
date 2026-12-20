@@ -26,22 +26,30 @@
             src = inputs.vaultix;
           })
           {
+            dotCargoConfig = true;
             buildRustCrateForPkgs =
               pkgs':
-              pkgs'.buildRustCrate.override {
-                rustc = rustBuild;
-                cargo = rustBuild;
-                defaultCrateOverrides = pkgs'.defaultCrateOverrides // {
-                  # loopdev-3 reads CARGO_PKG_RUST_VERSION in its build script and
-                  # passes it to bindgen's rust_target. Its Cargo.toml has no
-                  # rust-version, so crate2nix leaves the variable empty and
-                  # bindgen rejects it.
-                  loopdev-3 = attrs: {
-                    rust-version = "1.85";
-                    nativeBuildInputs = (attrs.nativeBuildInputs or [ ]) ++ [ pkgs'.rustPlatform.bindgenHook ];
+              let
+                buildCrate = pkgs'.buildRustCrate.override {
+                  rustc = rustBuild;
+                  cargo = rustBuild;
+                  defaultCrateOverrides = pkgs'.defaultCrateOverrides // {
+                    # loopdev-3 reads CARGO_PKG_RUST_VERSION in its build script and
+                    # passes it to bindgen's rust_target. Its Cargo.toml has no
+                    # rust-version, so crate2nix leaves the variable empty and
+                    # bindgen rejects it.
+                    loopdev-3 = attrs: {
+                      rust-version = "1.85";
+                      nativeBuildInputs = (attrs.nativeBuildInputs or [ ]) ++ [ pkgs'.rustPlatform.bindgenHook ];
+                    };
                   };
                 };
-              };
+              in
+              # Upstream .cargo/config.toml selects mold via rustflags.
+              crate:
+              buildCrate (crate // {
+                nativeBuildInputs = (crate.nativeBuildInputs or [ ]) ++ [ pkgs'.mold ];
+              });
           };
     in
     {
