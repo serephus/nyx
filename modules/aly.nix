@@ -54,6 +54,7 @@
       den.aspects.komi
       den.aspects.rustle
       den.aspects.anastome
+      den.aspects.truesight
     ];
 
     # host NixOS configuration

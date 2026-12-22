@@ -11,19 +11,19 @@
       nixos = { config, ... }: {
         imports = [ inputs.truesight.nixosModules.default ];
         vaultix.secrets = {
-          steamApiKey.file = ./steam-api-key.age;
-          telegramBotToken.file = ./telegram-bot-token.age;
-          telegramChatId.file = ./telegram-chat-id.age;
+          truesightSteamApiKey.file = ./steam-api-key.age;
+          truesightTelegramBotToken.file = ./telegram-bot-token.age;
+          truesightTelegramChatId.file = ./telegram-chat-id.age;
         };
 
         vaultix.templates.truesightEnv = {
           name = "truesight.env";
-          content = "TRUESIGHT_TELEGRAM_CHAT_ID=${config.vaultix.placeholder.telegramChatId}";
+          content = "TRUESIGHT_TELEGRAM_CHAT_ID=${config.vaultix.placeholder.truesightTelegramChatId}";
         };
 
         services.truesight = {
           enable = true;
-          steamApiKeysFile = config.vaultix.secrets.steamApiKey.path;
+          steamApiKeysFile = config.vaultix.secrets.truesightSteamApiKey.path;
           patch = {
             name = "7.42";
             start = 1795040000;
@@ -42,7 +42,7 @@
             };
           };
           telegram = {
-            botTokenFile = config.vaultix.secrets.telegramBotToken.path;
+            botTokenFile = config.vaultix.secrets.truesightTelegramBotToken.path;
             # Dummy value: the real chat id comes from the EnvironmentFile
             # below, which overrides Environment= at exec time. The vaultix
             # placeholder ("{{ <hash> }}") contains spaces, which systemd
@@ -62,7 +62,7 @@
 
         preservation.preserveAt."/persist" = {
           directories = [
-            "/var/lib/clickhouse"
+            "/var/lib/truesight"
           ];
         };
       };
