@@ -204,14 +204,15 @@
                 model = "opencode-go/deepseek-v4.1-flash";
 
                 # Local plugins. The fork plugin forks the current session into
-                # independently prompted child sessions; the side-task plugin
-                # rephrases every user prompt into natural English using only the
-                # predefined context and shows the result in a dialog.
+                # independently prompted child sessions; the prompt-review plugin
+                # rephrases each top-level prompt and opens a TUI dialog to
+                # choose, edit, and submit the original or rephrased prompt.
+                # Prompts without an active TUI pass through unchanged.
                 plugins = [
                   "${./fork-plugin}"
                   {
-                    package = "${./side-task-plugin}";
-                    options.context = builtins.readFile ./side-task-context.md;
+                    package = "${./prompt-review-plugin}";
+                    options.context = builtins.readFile ./prompt-review-context.md;
                   }
                 ];
 
