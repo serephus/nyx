@@ -203,9 +203,17 @@
                 update = "disable";
                 model = "opencode-go/deepseek-v4.1-flash";
 
-                # Local plugin providing a tool to fork the current session into
-                # independently prompted child sessions.
-                plugins = [ "${./fork-plugin}" ];
+                # Local plugins. The fork plugin forks the current session into
+                # independently prompted child sessions; the side-task plugin
+                # rephrases every user prompt into natural English using only the
+                # predefined context and shows the result in a dialog.
+                plugins = [
+                  "${./fork-plugin}"
+                  {
+                    package = "${./side-task-plugin}";
+                    options.context = builtins.readFile ./side-task-context.md;
+                  }
+                ];
 
                 # https://opencode.ai/docs/providers/
                 providers = {
