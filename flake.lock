@@ -403,11 +403,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797748143,
-        "narHash": "sha256-Clj7rFG+OEAFmjcDuXyjWpya1fckBkosBr2PU6m+VzE=",
+        "lastModified": 1797850174,
+        "narHash": "sha256-cI3igrDDH87ppl+bfsyQYf2vtgsLrA4x04hcCoAsX3U=",
         "owner": "locez",
         "repo": "merry",
-        "rev": "1276f9bbd86fbfed591dd7f53c925f683d98cf98",
+        "rev": "fa55a910bb64b8dd1fa82e48baae08b3f672f10c",
         "type": "github"
       },
       "original": {
