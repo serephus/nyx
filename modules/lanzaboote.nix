@@ -73,6 +73,7 @@
             pkgs = pkgs-uefi;
             stdenv = stdenv-uefi;
             inherit buildRustCrateForPkgs;
+            dotCargoConfig = true;
           };
       stub = stubNix.workspaceMembers."lanzaboote_stub".build;
 
