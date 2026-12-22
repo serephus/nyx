@@ -1,4 +1,4 @@
-{ self, inputs, ... }: {
+{ self, inputs, lib, ... }: {
   flake-file.inputs.vaultix = {
     url = "github:milieuim/vaultix";
     inputs = {
@@ -57,18 +57,36 @@
 
       # this make it easier to call renc
       # nix run .#seal => nix run .#vaultix.app.<system>.renc
-      apps = {
-        seal = {
-          type = "app";
-          meta.description = "Shortcut to re-encrypt all vaultix secrets.";
-          program = inputs.self.vaultix.app.${system}.renc;
+      # Build the wrappers with our crate2nix package instead of the upstream
+      # crane-built one.
+      apps =
+        let
+          vaultixPackage = inputs.self.packages.${system}.vaultix;
+          appArgs = {
+            inherit (self.vaultix)
+              nodes
+              identity
+              extraRecipients
+              cache
+              extraPackages
+              pinentryPackage
+              ;
+            inherit pkgs lib;
+            package = vaultixPackage;
+          };
+        in
+        {
+          seal = {
+            type = "app";
+            meta.description = "Shortcut to re-encrypt all vaultix secrets.";
+            program = lib.getExe (import "${inputs.vaultix}/apps/renc.nix" appArgs);
+          };
+          edit = {
+            type = "app";
+            meta.description = "Shortcut to edit the specified vaultix secret.";
+            program = lib.getExe (import "${inputs.vaultix}/apps/edit.nix" appArgs);
+          };
         };
-        edit = {
-          type = "app";
-          meta.description = "Shortcut to edit the specified vaultix secret.";
-          program = inputs.self.vaultix.app.${system}.edit;
-        };
-      };
     };
 
   # vaultix flake-level config: identities and node mappings
