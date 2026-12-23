@@ -93,11 +93,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797126470,
-        "narHash": "sha256-dnD4dO6AUtE8WW4KIKyU8EZ9RY0eO8lBmOYl6tPxeIk=",
+        "lastModified": 1797732214,
+        "narHash": "sha256-hRHfnUOuJ46v4RZ0ukWsxp2Ygd3NOdi39T9RolRIw7Y=",
         "owner": "serephus",
         "repo": "cocoon",
-        "rev": "4f1bb432e5c7accd14a2551639b01643204415f6",
+        "rev": "eaa16bb5e8b5d87ed1ed1de193ad63ee2daed40c",
         "type": "github"
       },
       "original": {
