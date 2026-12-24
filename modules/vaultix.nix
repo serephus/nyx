@@ -26,7 +26,7 @@
             src = inputs.vaultix;
           })
           {
-            dotCargoConfig = true;
+            crate2nixConfig.dotCargoConfig = true;
             buildRustCrateForPkgs =
               pkgs':
               let
