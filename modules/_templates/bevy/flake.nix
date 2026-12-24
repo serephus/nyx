@@ -93,7 +93,10 @@
                   do_not_enforce_on_create = true;
                   strict_required_status_checks_policy = true;
                   required_status_checks = [
-                    { context = "anastome"; integration_id = 6070591; }
+                    {
+                      context = "anastome";
+                      integration_id = 6070591;
+                    }
                   ];
                 };
               }
@@ -144,21 +147,26 @@
           ++ (pkgs.lib.optionals pkgs.stdenv.hostPlatform.isDarwin darwinDeps);
 
         rustBuild = pkgs.rust-bin.stable.latest.minimal;
-        cargoNix = pkgs.callPackage (crate2nix.tools.${system}.generatedCargoNix {
-          name = "template";
-          src = ./.;
-        }) {
-          buildRustCrateForPkgs = pkgs': pkgs'.buildRustCrate.override {
-            rustc = rustBuild;
-            cargo = rustBuild;
-            defaultCrateOverrides = pkgs'.defaultCrateOverrides // {
-              wayland-sys = attrs: {
-                nativeBuildInputs = (attrs.nativeBuildInputs or [ ]) ++ [ pkgs'.pkg-config ];
-                buildInputs = (attrs.buildInputs or [ ]) ++ [ pkgs'.wayland ];
-              };
+        cargoNix =
+          pkgs.callPackage
+            (crate2nix.tools.${system}.generatedCargoNix {
+              name = "template";
+              src = ./.;
+            })
+            {
+              buildRustCrateForPkgs =
+                pkgs':
+                pkgs'.buildRustCrate.override {
+                  rustc = rustBuild;
+                  cargo = rustBuild;
+                  defaultCrateOverrides = pkgs'.defaultCrateOverrides // {
+                    wayland-sys = attrs: {
+                      nativeBuildInputs = (attrs.nativeBuildInputs or [ ]) ++ [ pkgs'.pkg-config ];
+                      buildInputs = (attrs.buildInputs or [ ]) ++ [ pkgs'.wayland ];
+                    };
+                  };
+                };
             };
-          };
-        };
       in
       {
         packages.default = cargoNix.rootCrate.build;

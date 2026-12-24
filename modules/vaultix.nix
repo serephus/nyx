@@ -1,4 +1,10 @@
-{ self, inputs, lib, ... }: {
+{
+  self,
+  inputs,
+  lib,
+  ...
+}:
+{
   flake-file.inputs.vaultix = {
     url = "github:milieuim/vaultix";
     inputs = {
@@ -47,9 +53,12 @@
               in
               # Upstream .cargo/config.toml selects mold via rustflags.
               crate:
-              buildCrate (crate // {
-                nativeBuildInputs = (crate.nativeBuildInputs or [ ]) ++ [ pkgs'.mold ];
-              });
+              buildCrate (
+                crate
+                // {
+                  nativeBuildInputs = (crate.nativeBuildInputs or [ ]) ++ [ pkgs'.mold ];
+                }
+              );
           };
     in
     {

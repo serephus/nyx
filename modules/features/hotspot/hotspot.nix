@@ -14,9 +14,9 @@
       fallbackChannel = 11;
 
       # Policy timings (seconds).
-      pollEvery = 5;   # main loop interval
-      debounce = 25;   # wait after a disconnect before bringing the AP up
-      scanEvery = 60;  # how often to look for configured SSIDs
+      pollEvery = 5; # main loop interval
+      debounce = 25; # wait after a disconnect before bringing the AP up
+      scanEvery = 60; # how often to look for configured SSIDs
       wifiGrace = 300; # keep the AP down this long trying to connect
       wifiRetry = 600; # then give the AP a turn before scanning again
 
@@ -102,7 +102,10 @@
           # never connects, the AP gets a turn again after `wifiGrace` seconds.
           systemd.services.hotspot-policy = {
             description = "Run the hotspot only when WiFi is down and WWAN is up";
-            after = [ "network.target" "wpa_supplicant-${radio}.service" ];
+            after = [
+              "network.target"
+              "wpa_supplicant-${radio}.service"
+            ];
             wantedBy = [ "multi-user.target" ];
             serviceConfig = {
               Type = "simple";
