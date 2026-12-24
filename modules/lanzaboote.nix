@@ -73,21 +73,29 @@
             pkgs = pkgs-uefi;
             stdenv = stdenv-uefi;
             inherit buildRustCrateForPkgs;
-            crate2nixConfig.dotCargoConfig = true;
+            crate2nixConfig.dotCargoConfig = {
+              build.rustflags = [
+                "-C"
+                "link-args=/Brepro"
+              ];
+            };
           };
       stub = stubNix.workspaceMembers."lanzaboote_stub".build;
 
-      toolNix = pkgs.callPackage (inputs.crate2nix.tools.${system}.generatedCargoNix {
-        name = "lanzaboote-tool";
-        src = "${inputs.lanzaboote}/rust/tool";
-      }) {
-        buildRustCrateForPkgs =
-          p:
-          p.buildRustCrate.override {
-            rustc = rustBuild;
-            cargo = rustBuild;
+      toolNix =
+        pkgs.callPackage
+          (inputs.crate2nix.tools.${system}.generatedCargoNix {
+            name = "lanzaboote-tool";
+            src = "${inputs.lanzaboote}/rust/tool";
+          })
+          {
+            buildRustCrateForPkgs =
+              p:
+              p.buildRustCrate.override {
+                rustc = rustBuild;
+                cargo = rustBuild;
+              };
           };
-      };
     in
     {
       packages.lanzaboote = (toolNix.workspaceMembers."lzbt-systemd".build).overrideAttrs (old: {
