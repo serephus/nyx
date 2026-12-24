@@ -78,7 +78,10 @@
                 parameters = {
                   strict_required_status_checks_policy = true;
                   required_status_checks = [
-                    { context = "anastome"; integration_id = 6070591; }
+                    {
+                      context = "anastome";
+                      integration_id = 6070591;
+                    }
                   ];
                 };
               }
