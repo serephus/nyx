@@ -64,6 +64,10 @@
       inputs.nixpkgs-lib.follows = "nixpkgs";
     };
     flake-utils.url = "github:numtide/flake-utils";
+    gen = {
+      url = "github:sini/gen";
+      inputs.import-tree.follows = "import-tree";
+    };
     home-manager = {
       url = "github:nix-community/home-manager/release-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
