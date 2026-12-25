@@ -14,6 +14,7 @@ type Review = {
 
 type Choice = "original" | "rephrased"
 type Mode = "select" | "edit"
+type ReviewOutcome = { text: string; submit: boolean }
 
 function ReviewDialog(props: { review: Review; onDone: (text: string) => void }) {
   const context = usePlugin()
@@ -222,37 +223,50 @@ export default Plugin.define({
     }
     void register()
 
-    const showReview = (review: Review) =>
-      new Promise<string>((resolve) => {
+    const pendingReviews = new Set<string>()
+    const resolvedReviews = new Set<string>()
+    const activeReviews = new Map<string, () => void>()
+
+    const isCurrentSession = (sessionID: string) => {
+      const route = context.ui.router.current()
+      return route.type === "session" && route.sessionID === sessionID
+    }
+
+    const showReview = (review: Review): Promise<ReviewOutcome | undefined> => {
+      if (resolvedReviews.delete(review.id)) {
+        pendingReviews.delete(review.id)
+        return Promise.resolve(undefined)
+      }
+      return new Promise<ReviewOutcome>((resolve) => {
         let settled = false
-        const finish = (text: string) => {
+        const finish = (text: string, submit: boolean) => {
           if (settled) return
           settled = true
+          activeReviews.delete(review.id)
+          pendingReviews.delete(review.id)
           context.ui.dialog.clear()
-          resolve(text)
+          resolve({ text, submit })
         }
+        activeReviews.set(review.id, () => finish(review.original, false))
         context.ui.dialog.show(
-          () => <ReviewDialog review={review} onDone={finish} />,
-          () => {
-            if (!settled) {
-              settled = true
-              resolve(review.original)
-            }
-          },
+          () => <ReviewDialog review={review} onDone={(text) => finish(text, true)} />,
+          () => finish(review.original, true),
         )
         context.ui.dialog.set({ size: "xlarge", centered: true })
       })
+    }
 
     let queue = Promise.resolve()
     const enqueue = (review: Review, reviewDirectory: string) => {
       const reviewLocation = { location: { directory: reviewDirectory } }
       queue = queue
         .then(async () => {
-          const text = await showReview(review).catch((error) => {
+          const outcome = await showReview(review).catch((error) => {
             console.error("prompt-review: failed to show prompt dialog", error)
-            return review.original
+            return { text: review.original, submit: true }
           })
-          await promptReview.resolve({ id: review.id, text }, reviewLocation)
+          if (!outcome?.submit) return
+          await promptReview.resolve({ id: review.id, text: outcome.text }, reviewLocation)
         })
         .catch((error) =>
           console.error("prompt-review: failed to resolve prompt review", error),
@@ -266,11 +280,25 @@ export default Plugin.define({
 
     const stopReview = promptReview.events.on("review", (event) => {
       if (!sameLocation(event.location.directory)) return
+      if (!isCurrentSession(event.data.sessionID)) return
+      pendingReviews.add(event.data.id)
       enqueue(event.data, event.location.directory)
+    })
+
+    const stopResolved = promptReview.events.on("resolved", (event) => {
+      if (!sameLocation(event.location.directory)) return
+      const { id } = event.data
+      const close = activeReviews.get(id)
+      if (close) {
+        close()
+        return
+      }
+      if (pendingReviews.has(id)) resolvedReviews.add(id)
     })
 
     const stopFailed = promptReview.events.on("failed", (event) => {
       if (!sameLocation(event.location.directory)) return
+      if (!isCurrentSession(event.data.sessionID)) return
       context.ui.toast.show({
         title: "Rephrase failed",
         message: event.data.error,
@@ -281,6 +309,7 @@ export default Plugin.define({
     return () => {
       disposed = true
       stopReview()
+      stopResolved()
       stopFailed()
       if (!registered) return
       void promptReview.unready({}, location).catch((error) => {
