@@ -35,7 +35,6 @@ jobs:
       - uses: wimpysworld/nothing-but-nix@v12
       - uses: actions/checkout@v7
       - uses: DeterminateSystems/nix-installer-action@v23
-      - uses: DeterminateSystems/magic-nix-cache-action@v15
 
       - name: Determine release version
         id: version
