@@ -2,6 +2,12 @@ name: "Nix flake check"
 
 on:
   workflow_dispatch:
+    inputs:
+      title:
+        description: Pull request title
+        type: string
+
+run-name: "${{ inputs.title || 'Nix flake check' }}"
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
