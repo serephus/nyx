@@ -49,6 +49,16 @@ export const PromptReview = Rpc.define({
         additionalProperties: false,
       },
     },
+    resolved: {
+      schema: {
+        type: "object",
+        properties: {
+          id: { type: "string" },
+        },
+        required: ["id"],
+        additionalProperties: false,
+      },
+    },
     failed: {
       schema: {
         type: "object",

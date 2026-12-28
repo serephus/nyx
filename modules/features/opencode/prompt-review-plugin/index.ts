@@ -2,7 +2,7 @@ import { Plugin } from "@opencode/plugin"
 import { PromptReview } from "./rpc.ts"
 
 type ModelRef = { providerID: string; id: string; variant?: string }
-type PendingReview = { finish: (text: string) => void }
+type PendingReview = { finish: (text: string, notify?: boolean) => void }
 
 const REVIEW_TIMEOUT = 5 * 60_000
 
@@ -152,11 +152,18 @@ export default Plugin.define({
         return await new Promise<string>((resolve) => {
           let settled = false
           let timer: ReturnType<typeof setTimeout> | undefined
-          const finish = (text: string) => {
+          const finish = (text: string, notify = true) => {
             if (settled) return
             settled = true
             if (timer !== undefined) clearTimeout(timer)
             pending.delete(id)
+            if (notify) {
+              void registration.events
+                .emit("resolved", { id })
+                .catch((error) => {
+                  console.error("prompt-review: failed to emit resolution", error)
+                })
+            }
             resolve(text.trim() ? text : original)
           }
           timer = setTimeout(() => finish(original), REVIEW_TIMEOUT)
@@ -210,7 +217,7 @@ export default Plugin.define({
     })
 
     return () => {
-      for (const waiter of pending.values()) waiter.finish("")
+      for (const waiter of pending.values()) waiter.finish("", false)
       pending.clear()
     }
   },
