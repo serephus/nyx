@@ -1490,11 +1490,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797583306,
-        "narHash": "sha256-4k7iLW6U8MqARDHB1jB3sTL++7+ECdwLxxr7ccDhcJI=",
+        "lastModified": 1798351906,
+        "narHash": "sha256-V9bCVhFB4OBs7DmSUSl0iVBIS8upR/0BI+XRsGPSIBg=",
         "owner": "milieuim",
         "repo": "vaultix",
-        "rev": "d502151ecd94370efe70190d888b8c593a3c833b",
+        "rev": "b84ea2cc3d3b79202f74f438c9965a73a997feb0",
         "type": "github"
       },
       "original": {
