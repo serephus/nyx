@@ -1384,11 +1384,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797479877,
-        "narHash": "sha256-0bjyMu/xYQQqa8SZV3/MXZcVhxVFHW4y9kuRqj9ERos=",
+        "lastModified": 1797817204,
+        "narHash": "sha256-XHEXCrqM/AmYNAd8KpgekEL5aGZgrRX/11WQ+M52dE8=",
         "owner": "serephus",
         "repo": "rustle",
-        "rev": "f0f4dce25e64dd10e6f144556ebb06e160da9315",
+        "rev": "906a9a6cdb17c716d06df35365f7d9a4369701a2",
         "type": "github"
       },
       "original": {
