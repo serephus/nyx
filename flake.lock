@@ -1538,11 +1538,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797479840,
-        "narHash": "sha256-2WU+fChpayXRrfSMEozBhX99jIcw0a3D+qpzQm76koc=",
+        "lastModified": 1797839562,
+        "narHash": "sha256-N7mxZ8b1kkj/0R7RXx8XOerThCiaCA4+XUsKNa0qqgE=",
         "owner": "serephus",
         "repo": "xmmrpc",
-        "rev": "87833037376f3131f81ba01a0786cf4491ef73a8",
+        "rev": "d8788f37cf005ef86268fe21ba9a44c3206a7000",
         "type": "github"
       },
       "original": {
