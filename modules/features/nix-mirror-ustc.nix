@@ -6,7 +6,8 @@
       in
       {
         nix.settings = {
-          substituters = [ url ];
+          # The global substituter order (including this mirror) is defined in
+          # modules/cache.nix so it stays in sync with the flake nixConfig.
           trusted-substituters = [ url ];
         };
       };
