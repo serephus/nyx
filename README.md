@@ -111,6 +111,13 @@ signed with `nyx-cache-1`). The flake and every host trust it automatically.
 
 Required GitHub Actions secrets: `NIX_CACHE_SIGNING_KEY` (the `nyx-cache-1` secret
 key), `R2_BUCKET`, `R2_ENDPOINT`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`.
+An encrypted backup of the signing key lives at `secrets/nyx-cache-1.age` (age to
+the YubiKey recipients only, not wired into any host's vaultix secrets). Decrypt
+it with your YubiKey via:
+
+```console
+EDITOR=cat nix run .#edit -- secrets/nyx-cache-1.age
+```
 
 Prune old entries with an R2 object lifecycle rule (e.g. delete objects older than
 30/60 days), or delete dead store paths not referenced by current outputs.
