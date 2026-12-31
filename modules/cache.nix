@@ -10,11 +10,13 @@ let
 
   # Keep this order in both flake nixConfig and every host's nix.settings:
   # cache.sereph.us, USTC mirror, cache.nixos.org, nixos-raspberrypi.
+  # Nix orders substituters by priority (lower first), not list order; the
+  # URL query overrides the servers' own Priority (USTC/cache.nixos.org use 40).
   substituters = [
-    cacheUrl
-    ustcUrl
-    nixosCacheUrl
-    raspberryUrl
+    "${cacheUrl}?priority=10"
+    "${ustcUrl}?priority=20"
+    "${nixosCacheUrl}?priority=30"
+    "${raspberryUrl}?priority=40"
   ];
   trustedPublicKeys = [
     cacheKey

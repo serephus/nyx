@@ -12,10 +12,10 @@
       "nixos-raspberrypi.cachix.org-1:4iMO9LXa8BqhU+Rpg6LQKiGa2lsNh/j2oiYLNOQ5sPI="
     ];
     substituters = [
-      "https://cache.sereph.us"
-      "https://mirrors.ustc.edu.cn/nix-channels/store"
-      "https://cache.nixos.org/"
-      "https://nixos-raspberrypi.cachix.org"
+      "https://cache.sereph.us?priority=10"
+      "https://mirrors.ustc.edu.cn/nix-channels/store?priority=20"
+      "https://cache.nixos.org/?priority=30"
+      "https://nixos-raspberrypi.cachix.org?priority=40"
     ];
   };
 
