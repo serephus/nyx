@@ -80,7 +80,15 @@
               ];
             };
           };
-      stub = stubNix.workspaceMembers."lanzaboote_stub".build;
+      # The PDB debug file embeds absolute paths into the Rust toolchain and
+      # crate2nix dependency outputs, which drags the entire UEFI toolchain
+      # and crate build closure into lanzaboote's runtime closure (and thus
+      # into the binary cache). Only the .efi is needed at runtime.
+      stub = (stubNix.workspaceMembers."lanzaboote_stub".build).overrideAttrs (old: {
+        postInstall = (old.postInstall or "") + ''
+          rm -f "$out"/bin/*.pdb
+        '';
+      });
 
       toolNix =
         pkgs.callPackage
