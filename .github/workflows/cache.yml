@@ -1,0 +1,60 @@
+name: "Push binary cache"
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  NIX_CONFIG: |
+    experimental-features = nix-command flakes
+    accept-flake-config = true
+
+jobs:
+  push:
+    name: Build and push custom packages
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: wimpysworld/nothing-but-nix@v12
+      - uses: actions/checkout@v7
+      - uses: DeterminateSystems/nix-installer-action@v23
+
+      - name: Write signing key
+        env:
+          NIX_CACHE_SIGNING_KEY: ${{ secrets.NIX_CACHE_SIGNING_KEY }}
+        run: |
+          set -euo pipefail
+          install -d -m 700 "$HOME/.config/nix"
+          printf '%s\n' "$(printf '%s' "$NIX_CACHE_SIGNING_KEY" | tr -d '\r\n')" \
+            > "$HOME/.config/nix/nyx-cache-1.key"
+          chmod 600 "$HOME/.config/nix/nyx-cache-1.key"
+
+      - name: Build, sign and push
+        env:
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+        run: |
+          set -euo pipefail
+          nix shell nixpkgs#rclone -c bash scripts/push-cache.sh \
+            .#merry \
+            .#vaultix \
+            .#lanzaboote \
+            .#anastome \
+            .#cocoon \
+            .#komi \
+            .#nixit \
+            .#rustle \
+            .#telagent \
+            .#truesight \
+            .#xmmrpc

@@ -91,3 +91,33 @@ nix run nixpkgs#nixos-anywhere -- \
 # runs host nyx
 nix run .#vm
 ```
+
+## Binary cache
+
+Custom packages (the flake inputs re-exported in `modules/cache.nix`, plus `merry`,
+`vaultix` and `lanzaboote`) are cached at `https://cache.sereph.us` (Cloudflare R2,
+signed with `nyx-cache-1`). The flake and every host trust it automatically.
+
+- `.github/workflows/cache.yml` builds the custom packages on every push to `main`
+  and calls `scripts/push-cache.sh`, which signs and uploads only paths not on
+  `cache.nixos.org`.
+- Push locally with:
+
+  ```console
+  R2_BUCKET=... R2_ENDPOINT=https://<account>.r2.cloudflarestorage.com \
+  AWS_ACCESS_KEY_ID=... AWS_SECRET_ACCESS_KEY=... \
+  nix shell nixpkgs#rclone -c bash scripts/push-cache.sh .#merry .#truesight
+  ```
+
+Required GitHub Actions secrets: `NIX_CACHE_SIGNING_KEY` (the `nyx-cache-1` secret
+key), `R2_BUCKET`, `R2_ENDPOINT`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`.
+An encrypted backup of the signing key lives at `secrets/nyx-cache-1.age` (age to
+the YubiKey recipients only, not wired into any host's vaultix secrets). Decrypt
+it with your YubiKey via:
+
+```console
+EDITOR=cat nix run .#edit -- secrets/nyx-cache-1.age
+```
+
+Prune old entries with an R2 object lifecycle rule (e.g. delete objects older than
+30/60 days), or delete dead store paths not referenced by current outputs.
