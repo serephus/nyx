@@ -58,3 +58,41 @@ jobs:
             .#telagent \
             .#truesight \
             .#xmmrpc
+
+  push-aarch64:
+    name: Build and push aarch64 vaultix
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    env:
+      NIX_CONFIG: |
+        experimental-features = nix-command flakes
+        accept-flake-config = true
+        extra-platforms = aarch64-linux
+    steps:
+      - uses: wimpysworld/nothing-but-nix@v12
+      - uses: actions/checkout@v7
+      - uses: docker/setup-qemu-action@v3
+        with:
+          platforms: arm64
+      - uses: DeterminateSystems/nix-installer-action@v23
+
+      - name: Write signing key
+        env:
+          NIX_CACHE_SIGNING_KEY: ${{ secrets.NIX_CACHE_SIGNING_KEY }}
+        run: |
+          set -euo pipefail
+          install -d -m 700 "$HOME/.config/nix"
+          printf '%s\n' "$(printf '%s' "$NIX_CACHE_SIGNING_KEY" | tr -d '\r\n')" \
+            > "$HOME/.config/nix/nyx-cache-1.key"
+          chmod 600 "$HOME/.config/nix/nyx-cache-1.key"
+
+      - name: Build, sign and push aarch64 vaultix
+        env:
+          R2_BUCKET: cache
+          R2_ENDPOINT: https://9d309fe509357de5ae7ad4cbd00b401f.r2.cloudflarestorage.com
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+        run: |
+          set -euo pipefail
+          nix shell nixpkgs#rclone -c bash scripts/push-cache.sh \
+            .#packages.aarch64-linux.vaultix
