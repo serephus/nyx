@@ -1506,11 +1506,11 @@
     "wallpaper": {
       "flake": false,
       "locked": {
-        "lastModified": 1787065268,
-        "narHash": "sha256-Pax0G0/sC/HN0DnkiaiToyx912aKDX4t1vvVdbnimWM=",
+        "lastModified": 1798869630,
+        "narHash": "sha256-o8ZxIpvugXPbbnc8ycSaSt+xS38XVo4TDJDHNjQCU/s=",
         "owner": "serephus",
         "repo": "wallpaper",
-        "rev": "fc7a70c6823cf9a3f05611f4c9ab8ae6d1625271",
+        "rev": "cb3465e3f1c8f0093c0b350c76ff3484ac0b40c8",
         "type": "github"
       },
       "original": {
